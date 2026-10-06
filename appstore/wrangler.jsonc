@@ -1,0 +1,8 @@
+// Support and privacy pages for the App Store listing: https://wtfu.kranz.au
+// Deploy: cd appstore && npx wrangler deploy
+{
+  "name": "wtfu-site",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "wtfu.kranz.au", "custom_domain": true }]
+}
