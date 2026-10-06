@@ -4,10 +4,24 @@ import Foundation
 public struct GraceLedger: Codable, Hashable, Sendable {
     public static let step: TimeInterval = 30
 
-    public var consumed: [Occurrence: TimeInterval] = [:]
-    public var pausedUntil: [Occurrence: Date] = [:]
+    public private(set) var consumed: [Occurrence: TimeInterval] = [:]
+    public private(set) var pausedUntil: [Occurrence: Date] = [:]
 
     public init() {}
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        consumed = (try? c.decodeIfPresent([Occurrence: TimeInterval].self, forKey: .consumed)) ?? [:]
+        pausedUntil = (try? c.decodeIfPresent([Occurrence: Date].self, forKey: .pausedUntil)) ?? [:]
+    }
+
+    /// Would `extend` change anything right now? (False once the budget is spent and the pause has ended.)
+    public func didChange(_ occurrence: Occurrence, at now: Date, budget: TimeInterval) -> Bool {
+        var copy = self
+        let before = (copy.pausedUntil[occurrence], copy.consumed[occurrence])
+        copy.extend(occurrence, now: now, budget: budget)
+        return before.0 != copy.pausedUntil[occurrence] || before.1 != copy.consumed[occurrence]
+    }
 
     /// Holds the chain until `now + step` if budget remains. Returns the active pause end, or nil when there is none.
     @discardableResult

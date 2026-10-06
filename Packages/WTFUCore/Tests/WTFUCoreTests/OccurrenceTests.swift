@@ -20,7 +20,7 @@ struct OccurrenceTests {
     }
 
     @Test func oneOffAlarmOnlyOnItsDay() {
-        let alarm = AlarmSpec(hour: 5, minute: 15, oneOffDay: Fixtures.date(2026, 10, 10))
+        let alarm = AlarmSpec(hour: 5, minute: 15, oneOffDay: LocalDay(year: 2026, month: 10, day: 10))
         #expect(calc.starts(of: alarm, from: Fixtures.date(2026, 10, 6), through: Fixtures.date(2026, 10, 14)) == [Fixtures.date(2026, 10, 10, 5, 15)])
         #expect(calc.starts(of: alarm, from: Fixtures.date(2026, 10, 11), through: Fixtures.date(2026, 10, 14)).isEmpty)
     }
@@ -35,8 +35,8 @@ struct OccurrenceTests {
 
     @Test func oneOffDayRollsToTomorrow() {
         let now = Fixtures.date(2026, 10, 6, 7)
-        #expect(OccurrenceCalculator.oneOffDay(hour: 6, minute: 30, now: now, calendar: Fixtures.calendar) == Fixtures.date(2026, 10, 7))
-        #expect(OccurrenceCalculator.oneOffDay(hour: 8, minute: 0, now: now, calendar: Fixtures.calendar) == Fixtures.date(2026, 10, 6))
+        #expect(OccurrenceCalculator.oneOffDay(hour: 6, minute: 30, now: now, calendar: Fixtures.calendar) == LocalDay(year: 2026, month: 10, day: 7))
+        #expect(OccurrenceCalculator.oneOffDay(hour: 8, minute: 0, now: now, calendar: Fixtures.calendar) == LocalDay(year: 2026, month: 10, day: 6))
     }
 
     @Test func chainSettingsCountIncludesPrimary() {
