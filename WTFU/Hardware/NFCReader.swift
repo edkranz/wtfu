@@ -12,7 +12,11 @@ enum TagReaderError: Error {
 /// task ends the session. Callbacks from a session that's no longer current are ignored.
 @MainActor
 final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
+    #if DEBUG
+    static var isAvailable: Bool { NFCTagReaderSession.readingAvailable || ScreenshotMode.fakesNFC }
+    #else
     static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
+    #endif
 
     private var session: NFCTagReaderSession?
     private var continuation: CheckedContinuation<NFCRead, Error>?

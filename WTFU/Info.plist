@@ -38,15 +38,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NFCReaderUsageDescription</key>
-	<string>WTFU reads your tag to stop the alarm.</string>
+	<string>WTFU reads your tag to stop the alarm, and can write an ID to a blank tag.</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>WTFU sets alarms that keep ringing until you scan your code.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>WTFU scans your barcode or QR code to stop the alarm.</string>
+	<string>WTFU scans a barcode or QR code to save it, then to stop the alarm.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>WTFU checks whether you're home so it can skip alarms when you're away.</string>
+	<string>WTFU checks if you're home, even when closed, so it can skip alarms when you're away. Location stays on this iPhone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>WTFU only rings when you're home.</string>
+	<string>WTFU saves where you are as home, to skip alarms when you're away. It never leaves this iPhone.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>
@@ -58,13 +58,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UIUserInterfaceStyle</key>
 	<string>Dark</string>

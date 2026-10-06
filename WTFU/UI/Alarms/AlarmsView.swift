@@ -37,6 +37,9 @@ struct AlarmsView: View {
             authorization = AlarmManager.shared.authorizationState
             for await state in AlarmManager.shared.authorizationUpdates { authorization = state }
         }
+        #if DEBUG
+        .onAppear { if let record = ScreenshotMode.editorRecord(services) { editing = record } }
+        #endif
     }
 
     private var header: some View {

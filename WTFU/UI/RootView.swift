@@ -4,7 +4,11 @@ import UIKit
 
 struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var tab: Tab = ScreenshotMode.initialTab
+    #else
     @State private var tab: Tab = .alarms
+    #endif
     /// Launch counts as coming from the background.
     @State private var wasInBackground = true
     private let services = AppServices.shared

@@ -23,13 +23,16 @@
 		4B8BA5CB112A45E08547E147 /* AlarmKitScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */; };
 		5AFA19D8EF66D58037F8992B /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177EF6BD9EB8A12DEC302494 /* Records.swift */; };
 		65F00893F4E1F5130A5A4423 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1F7DC1B310852C8BABFC23 /* Theme.swift */; };
+		6FB81B20DEE4970387EB7CCD /* ScreenshotMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD809F7FD442AE8A41E144D1 /* ScreenshotMode.swift */; };
 		70DE439ADB5A77A4505CC4FD /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
 		74A77C5A28F774B0B10B34F4 /* AlarmsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9653FC7DF8AD598F8D059116 /* AlarmsView.swift */; };
 		7BDA720B05EAB5E2AD4A513E /* EscapePhraseEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3870BAD554F75E47B3CEC34F /* EscapePhraseEditor.swift */; };
 		7BF018BF307F8E5FFB20E1DB /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE25FF4EB5245FDF43ED247 /* Components.swift */; };
 		7C19BAFA37BDFA096BE8DB61 /* WakeFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028F947CD3E7F2A27F82D0EA /* WakeFlowView.swift */; };
+		85E650C82E91BCECA1125B30 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FEF6058D394A9F949E218C9E /* PrivacyInfo.xcprivacy */; };
 		8B26ED594DBE6953D3B734CC /* Beeper.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4731BC71E337C5D178705549 /* Beeper.caf */; };
 		8BF7059E37DBEB510287EF98 /* ToneChoiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20AE756589F3817DBF2D185 /* ToneChoiceView.swift */; };
+		90A58DF2A0A332D61DCD056B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BFEE7F65DDFB8D706185599E /* PrivacyInfo.xcprivacy */; };
 		939BF83CD98A45BB813126A1 /* EscapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3DF4B987DFDD3FB22F29D26 /* EscapeView.swift */; };
 		98CC0EA183F97AB3B2A2148A /* Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80C4D21EF494B97658EBB1C /* Diagnostics.swift */; };
 		98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
@@ -129,12 +132,15 @@
 		B5418AC5A3C7EECEB1945868 /* CodeChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeChoiceView.swift; sourceTree = "<group>"; };
 		B6CA824510B38EEFC62BC627 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmKitScheduler.swift; sourceTree = "<group>"; };
+		BD809F7FD442AE8A41E144D1 /* ScreenshotMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
+		BFEE7F65DDFB8D706185599E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C16983DC20F10EB818CABE62 /* ShortcutIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutIntents.swift; sourceTree = "<group>"; };
 		C20AE756589F3817DBF2D185 /* ToneChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToneChoiceView.swift; sourceTree = "<group>"; };
 		C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUAlarmMetadata.swift; sourceTree = "<group>"; };
 		D58334C42F3C9201D0A36B56 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
 		D80C4D21EF494B97658EBB1C /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
 		FAE25FF4EB5245FDF43ED247 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		FEF6058D394A9F949E218C9E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -155,6 +161,7 @@
 				D58334C42F3C9201D0A36B56 /* AppRouter.swift */,
 				89CFB2274F04101B28B8DC1B /* AppServices.swift */,
 				D80C4D21EF494B97658EBB1C /* Diagnostics.swift */,
+				BD809F7FD442AE8A41E144D1 /* ScreenshotMode.swift */,
 				A5B3AAE4BE72EB57929F227D /* SyncEngine.swift */,
 			);
 			path = App;
@@ -270,6 +277,7 @@
 			isa = PBXGroup;
 			children = (
 				3DD8211BCA40696F327F114A /* Info.plist */,
+				FEF6058D394A9F949E218C9E /* PrivacyInfo.xcprivacy */,
 				016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */,
 			);
 			path = WTFULiveActivity;
@@ -279,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				81D9F134EE216E4946BA16AB /* Info.plist */,
+				BFEE7F65DDFB8D706185599E /* PrivacyInfo.xcprivacy */,
 				ABE669D0D239F7C86284F642 /* WTFU.entitlements */,
 				8A7DCC6D91FD84D9319459FB /* WTFUApp.swift */,
 				3AEFA4BACB8A915A58B92AF2 /* AlarmKit */,
@@ -374,6 +383,7 @@
 			buildConfigurationList = 00A94EA6076537457719A8C9 /* Build configuration list for PBXNativeTarget "WTFULiveActivity" */;
 			buildPhases = (
 				3CAC0C1D4DDB87356DE72FB1 /* Sources */,
+				77269B0D87389DA839E86C35 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -465,8 +475,17 @@
 				8B26ED594DBE6953D3B734CC /* Beeper.caf in Resources */,
 				B81F82AD72C0D6348BD337F7 /* Chimes.caf in Resources */,
 				483227EFA61BF62952F6A4F2 /* Klaxon.caf in Resources */,
+				90A58DF2A0A332D61DCD056B /* PrivacyInfo.xcprivacy in Resources */,
 				ED836ED8B31B987D13EBC750 /* Rise.caf in Resources */,
 				A8B9C6BE01EBEBA58A8213BA /* Siren.caf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		77269B0D87389DA839E86C35 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85E650C82E91BCECA1125B30 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -511,6 +530,7 @@
 				36E0F7A44E3F1A667F60CB96 /* RegisterNFCView.swift in Sources */,
 				D533F7D227C3D3C5290C2161 /* RootView.swift in Sources */,
 				D0813A7A16AD247AAB3EF0D5 /* ScannerView.swift in Sources */,
+				6FB81B20DEE4970387EB7CCD /* ScreenshotMode.swift in Sources */,
 				390DE5F237245174BA820A95 /* SettingsView.swift in Sources */,
 				E9FA12D02AA9CBB8E4EF3EA7 /* ShortcutIntents.swift in Sources */,
 				3048FEA0EBD01D2263E0B3E9 /* SyncEngine.swift in Sources */,
@@ -602,7 +622,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -715,7 +735,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

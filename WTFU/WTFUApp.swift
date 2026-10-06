@@ -4,6 +4,9 @@ import SwiftUI
 @main
 struct WTFUApp: App {
     init() {
+        #if DEBUG
+        ScreenshotMode.prepare(.shared)
+        #endif
         AppServices.shared.start()
     }
 
