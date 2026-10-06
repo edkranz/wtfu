@@ -33,7 +33,7 @@ final class AppServices {
         #endif
         home.start(services: self)
         Task {
-            for await _ in AlarmManager.shared.authorizationUpdates { await sync.sync() }
+            for await _ in AlarmManager.shared.authorizationUpdates.dropFirst() { await sync.sync() }  // changes only; launch syncs anyway
         }
         Task {
             var last: [UUID: String] = [:]
@@ -64,10 +64,14 @@ final class AppServices {
 
     func allows(_ action: GuardedAction) -> Bool { LockPolicy.allows(action, active: activeOccurrences) }
 
-    /// Re-plans first so the lock reflects what is ringing now, not when the screen was opened.
+    /// Checks the lock against what is ringing now (fresh in-memory plan), not when the screen was opened.
     func guarded(_ action: GuardedAction) async -> Bool {
-        await sync.sync()
-        return allows(action)
+        LockPolicy.allows(action, active: sync.currentActive())
+    }
+
+    /// Re-plans and applies changes in the background; the UI never waits for AlarmKit.
+    func syncSoon() {
+        Task { await sync.sync() }
     }
 
     func alarms() -> [AlarmSpec] {

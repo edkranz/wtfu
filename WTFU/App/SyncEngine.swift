@@ -12,6 +12,8 @@ final class SyncEngine {
     private(set) var lastOutput: PlannerOutput?
     private(set) var lastErrors: [String] = []
     @ObservationIgnored private var tail: Task<Void, Never>?
+    /// A queued sync that hasn't started yet. It will read the latest state when it starts, so later callers share it.
+    @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var refreshSubmitted = false
     @ObservationIgnored private unowned let services: AppServices
 
@@ -19,28 +21,47 @@ final class SyncEngine {
         self.services = services
     }
 
-    /// Serialised: concurrent callers queue behind the running sync.
+    /// Serialised and coalesced: callers queue behind the running sync, and share one that hasn't started yet
+    /// (launch used to run four back to back).
     func sync() async {
+        if let pending {
+            await pending.value
+            return
+        }
         let previous = tail
         let task = Task { @MainActor in
             await previous?.value
+            self.pending = nil  // started: changes made from here on need another pass
             await self.perform()
         }
+        pending = task
         tail = task
         await task.value
     }
 
-    private func perform() async {
-        let now = Date.now
+    /// What the planner needs right now, read from the stores.
+    private func makeInput(now: Date) -> PlannerInput {
         let cutoff = now.addingTimeInterval(-6 * 60 * 60)
         let events = (try? services.container.mainContext.fetch(
             FetchDescriptor<WakeEventRecord>(predicate: #Predicate { $0.occurrenceStart > cutoff })
         )) ?? []
         let state = services.local.state
-        let input = PlannerInput(
+        return PlannerInput(
             now: now, alarms: services.alarms(), settings: state.settings, isAway: services.local.isAway,
             dismissed: Set(events.map(\.occurrence)), awayDecisions: state.awayDecisions, pausedUntil: state.grace.pausedUntil
         )
+    }
+
+    /// Occurrences ringing right now, from a fresh in-memory plan (no AlarmKit calls; ~1 ms). Used for lock checks.
+    func currentActive() -> [Occurrence] {
+        ChainPlanner().plan(makeInput(now: .now)).active
+    }
+
+    private func perform() async {
+        let now = Date.now
+        let cutoff = now.addingTimeInterval(-6 * 60 * 60)
+        let state = services.local.state
+        let input = makeInput(now: now)
         // Planning and every AlarmKit call (each is a blocking XPC round trip) run off the main thread,
         // so a sync can never freeze the UI — it used to on every scene activation.
         let started = ContinuousClock.now

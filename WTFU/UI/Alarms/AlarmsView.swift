@@ -103,7 +103,7 @@ struct AlarmsView: View {
                     guard await services.guarded(.editAlarm(alarm.id)) else { return }
                     if newValue { alarm.apply(alarm.spec.enabled(now: .now)) } else { alarm.isEnabled = false }
                     try? context.save()
-                    await services.sync.sync()
+                    services.syncSoon()
                 }
             }))
             .toggleStyle(CapsuleToggleStyle())
@@ -115,7 +115,11 @@ struct AlarmsView: View {
         .padding(.trailing, 16)
         .padding(.vertical, 18)
         .contentShape(Rectangle())
-        .onTapGesture { if !locked { editing = alarm } }
+        .onTapGesture {
+            guard !locked else { return }
+            Diagnostics.log("editor open tapped")
+            editing = alarm
+        }
         .contextMenu {
             if !locked {
                 Button(role: .destructive) { pendingDelete = alarm } label: { Label("Delete", systemImage: "trash") }
@@ -129,7 +133,7 @@ struct AlarmsView: View {
             Diagnostics.log("alarm deleted \(alarm.id.short)")
             context.delete(alarm)
             try? context.save()
-            await services.sync.sync()
+            services.syncSoon()
         }
     }
 

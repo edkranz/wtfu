@@ -35,7 +35,7 @@ struct SettingsView: View {
                             guard await services.guarded(.changeAwayMode) else { locating = false; return }
                             locationFailed = !(await services.home.setHomeToCurrentLocation())
                             locating = false
-                            await services.sync.sync()
+                            services.syncSoon()
                         }
                     }
                     if services.local.state.home != nil {
@@ -54,7 +54,7 @@ struct SettingsView: View {
                         Task {
                             guard await services.guarded(.changeAwayMode) else { return }
                             services.local.update { $0.settings.awayBehaviour = value }
-                            await services.sync.sync()
+                            services.syncSoon()
                         }
                     })) {
                         Text("Skip").tag(AwayBehaviour.skip)
@@ -92,7 +92,7 @@ struct SettingsView: View {
                     Task {
                         guard await services.guarded(.editSettings) else { return }
                         set(value)
-                        await services.sync.sync()
+                        services.syncSoon()
                     }
                 }
             }

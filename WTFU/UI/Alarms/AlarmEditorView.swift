@@ -53,7 +53,7 @@ struct AlarmEditorView: View {
                                 if await services.guarded(.editAlarm(record.id)) {
                                     context.delete(record)
                                     try? context.save()
-                                    await services.sync.sync()
+                                    services.syncSoon()
                                 }
                                 onDone()
                             }
@@ -74,7 +74,10 @@ struct AlarmEditorView: View {
             }
         }
         .tint(Theme.ink)
-        .onAppear(perform: load)
+        .onAppear {
+            load()
+            Diagnostics.log("editor appeared")
+        }
     }
 
     private var timeWheel: some View {
@@ -149,7 +152,7 @@ struct AlarmEditorView: View {
                 return
             }
             apply()
-            await services.sync.sync()
+            services.syncSoon()
             onDone()
         }
     }
