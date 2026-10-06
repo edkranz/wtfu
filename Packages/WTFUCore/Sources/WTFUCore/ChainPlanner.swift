@@ -1,0 +1,140 @@
+import Foundation
+
+public enum AlarmRole: String, Codable, Sendable {
+    case primary
+    case followUp
+    /// Away with "Ring" chosen: one plain alarm, no chain, no scan.
+    case ringOnce
+}
+
+public struct PlannedAlarm: Hashable, Sendable {
+    public let id: UUID
+    public let occurrence: Occurrence
+    public let fireDate: Date
+    public let role: AlarmRole
+
+    public init(occurrence: Occurrence, fireDate: Date, role: AlarmRole) {
+        self.id = DeterministicID.make(occurrence, fireDate: fireDate, role: role)
+        self.occurrence = occurrence
+        self.fireDate = fireDate
+        self.role = role
+    }
+}
+
+public struct PlannerInput: Sendable {
+    public var now: Date
+    public var alarms: [AlarmSpec]
+    public var settings: AppSettings
+    public var isAway: Bool
+    public var dismissed: Set<Occurrence>
+    /// Away decision per occurrence; frozen once the occurrence starts.
+    public var awayDecisions: [Occurrence: Bool]
+    /// Scan grace: hold this occurrence's chain until the date.
+    public var pausedUntil: [Occurrence: Date]
+
+    public init(now: Date, alarms: [AlarmSpec], settings: AppSettings, isAway: Bool, dismissed: Set<Occurrence>,
+                awayDecisions: [Occurrence: Bool], pausedUntil: [Occurrence: Date]) {
+        self.now = now
+        self.alarms = alarms
+        self.settings = settings
+        self.isAway = isAway
+        self.dismissed = dismissed
+        self.awayDecisions = awayDecisions
+        self.pausedUntil = pausedUntil
+    }
+}
+
+public struct PlannerOutput: Equatable, Sendable {
+    /// Desired AlarmKit alarms. Includes past fires of active occurrences so a ringing alarm isn't cancelled.
+    public var alarms: [PlannedAlarm]
+    public var awayDecisions: [Occurrence: Bool]
+    /// Started, not ended, not dismissed, not skipped: needs a scan.
+    public var active: [Occurrence]
+    /// Will ring in the future (chained, primary-only or ring-once), soonest first.
+    public var upcoming: [Occurrence]
+}
+
+public struct ChainPlanner: Sendable {
+    public static let chainedOccurrences = 2
+    public static let primaryHorizon: TimeInterval = 8 * 24 * 60 * 60
+    public static let budget = 600
+
+    public var calendar: Calendar
+
+    public init(calendar: Calendar = .current) {
+        self.calendar = calendar
+    }
+
+    public func plan(_ input: PlannerInput) -> PlannerOutput {
+        let calculator = OccurrenceCalculator(calendar: calendar)
+        var decisions: [Occurrence: Bool] = [:]
+        var candidates: [(occurrence: Occurrence, chain: ChainSettings, ringOnce: Bool)] = []
+
+        for alarm in input.alarms where alarm.isEnabled {
+            let chain = alarm.chain(input.settings)
+            let from = input.now.addingTimeInterval(-chain.duration)
+            let through = input.now.addingTimeInterval(Self.primaryHorizon)
+            for start in calculator.starts(of: alarm, from: from, through: through) {
+                let occurrence = Occurrence(alarmID: alarm.id, start: start)
+                guard start.addingTimeInterval(chain.duration) > input.now, !input.dismissed.contains(occurrence) else { continue }
+                let away = start > input.now ? input.isAway : (input.awayDecisions[occurrence] ?? false)
+                decisions[occurrence] = away
+                if away && input.settings.awayBehaviour == .skip { continue }
+                candidates.append((occurrence, chain, away))
+            }
+        }
+        candidates.sort { $0.occurrence.start < $1.occurrence.start }
+
+        var planned: [PlannedAlarm] = []
+        var active: [Occurrence] = []
+        var chained = 0
+        for candidate in candidates {
+            let occurrence = candidate.occurrence
+            if candidate.ringOnce {
+                planned.append(PlannedAlarm(occurrence: occurrence, fireDate: occurrence.start, role: .ringOnce))
+                continue
+            }
+            if occurrence.start <= input.now { active.append(occurrence) }
+            if chained < Self.chainedOccurrences {
+                chained += 1
+                planned += chainAlarms(occurrence, candidate.chain, pausedUntil: input.pausedUntil[occurrence], now: input.now)
+            } else {
+                planned.append(PlannedAlarm(occurrence: occurrence, fireDate: occurrence.start, role: .primary))
+            }
+        }
+
+        let upcoming = candidates.map(\.occurrence).filter { $0.start > input.now }
+        return PlannerOutput(alarms: applyBudget(planned, now: input.now), awayDecisions: decisions, active: active, upcoming: upcoming)
+    }
+
+    public static func ringsHeard(start: Date, chain: ChainSettings, dismissedAt: Date) -> Int {
+        guard dismissedAt >= start else { return 0 }
+        return min(chain.count, Int((dismissedAt.timeIntervalSince(start) / chain.interval).rounded(.down)) + 1)
+    }
+
+    /// The next time `occurrence` will ring, according to a plan.
+    public static func nextRing(for occurrence: Occurrence, in output: PlannerOutput, now: Date) -> Date? {
+        output.alarms.lazy.filter { $0.occurrence == occurrence && $0.fireDate > now }.map(\.fireDate).min()
+    }
+
+    private func chainAlarms(_ occurrence: Occurrence, _ chain: ChainSettings, pausedUntil: Date?, now: Date) -> [PlannedAlarm] {
+        let grid = (0..<chain.count).map { (index: $0, date: chain.fireDate($0, from: occurrence.start)) }
+        let role = { (index: Int) in index == 0 ? AlarmRole.primary : .followUp }
+        guard let pause = pausedUntil, pause > now else {
+            return grid.map { PlannedAlarm(occurrence: occurrence, fireDate: $0.date, role: role($0.index)) }
+        }
+        var result = grid.filter { $0.date >= pause }.map { PlannedAlarm(occurrence: occurrence, fireDate: $0.date, role: role($0.index)) }
+        let end = occurrence.start.addingTimeInterval(chain.duration)
+        if pause <= end, !grid.contains(where: { $0.date == pause }) {
+            result.insert(PlannedAlarm(occurrence: occurrence, fireDate: pause, role: .followUp), at: 0)
+        }
+        return result
+    }
+
+    private func applyBudget(_ planned: [PlannedAlarm], now: Date) -> [PlannedAlarm] {
+        let sorted = planned.sorted { $0.fireDate < $1.fireDate }
+        let past = sorted.filter { $0.fireDate <= now }
+        let future = sorted.filter { $0.fireDate > now }.prefix(Self.budget)
+        return past + future
+    }
+}

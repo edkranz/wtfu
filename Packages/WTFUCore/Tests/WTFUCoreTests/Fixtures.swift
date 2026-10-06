@@ -19,3 +19,13 @@ enum Fixtures {
         AlarmSpec(id: id, hour: hour, minute: minute, weekdays: days)
     }
 }
+
+extension Fixtures {
+    static func input(
+        now: Date, alarms: [AlarmSpec], settings: AppSettings = AppSettings(), isAway: Bool = false,
+        dismissed: Set<Occurrence> = [], decisions: [Occurrence: Bool] = [:], paused: [Occurrence: Date] = [:]
+    ) -> PlannerInput {
+        PlannerInput(now: now, alarms: alarms, settings: settings, isAway: isAway,
+                     dismissed: dismissed, awayDecisions: decisions, pausedUntil: paused)
+    }
+}
