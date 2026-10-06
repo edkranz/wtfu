@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0F915BC53305ECAD5891DE37 /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97E2C483B36BA4B26D378697 /* LocalStore.swift */; };
 		12431815C7770A686EAD376B /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89CFB2274F04101B28B8DC1B /* AppServices.swift */; };
+		13096FA56E712A3E292FFDFF /* PasteBlockedField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B74A1D86F02E69D52EA7A1F /* PasteBlockedField.swift */; };
 		27A700F6A064E75BFEA34D7D /* AlarmEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D16646C58FCAD65E468373 /* AlarmEditorView.swift */; };
 		3048FEA0EBD01D2263E0B3E9 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B3AAE4BE72EB57929F227D /* SyncEngine.swift */; };
 		34053213B8F8438A967077DC /* WTFULiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */; };
@@ -23,18 +24,21 @@
 		74A77C5A28F774B0B10B34F4 /* AlarmsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9653FC7DF8AD598F8D059116 /* AlarmsView.swift */; };
 		7BF018BF307F8E5FFB20E1DB /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE25FF4EB5245FDF43ED247 /* Components.swift */; };
 		7C19BAFA37BDFA096BE8DB61 /* WakeFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028F947CD3E7F2A27F82D0EA /* WakeFlowView.swift */; };
+		939BF83CD98A45BB813126A1 /* EscapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3DF4B987DFDD3FB22F29D26 /* EscapeView.swift */; };
 		98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
 		A27B192D2057F3776ABCCF22 /* NFCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A36F13CE00E858275444F86 /* NFCReader.swift */; };
 		A95F3A87BF8A837D14E134B2 /* CodeChoiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5418AC5A3C7EECEB1945868 /* CodeChoiceView.swift */; };
 		B6F1BACDC3964B3AF681CCCB /* RegisterBarcodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B54BE898476D226269AED93 /* RegisterBarcodeView.swift */; };
 		C6B8DC213408D5254DE02B0B /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B4730357406C1646CC2163 /* LaunchTests.swift */; };
 		C6CEB8314D6D5C920F43FABE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FFDB9E6E686B1A034709C4E /* OnboardingView.swift */; };
+		D0813A7A16AD247AAB3EF0D5 /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 302EA6EC2B09701A216F400F /* ScannerView.swift */; };
 		D533F7D227C3D3C5290C2161 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A164905865A2028C7B7A7CB4 /* RootView.swift */; };
 		F4CCADCD0C69A01C9EFB1FA1 /* BarcodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324D7F1BEB18D975435081B4 /* BarcodeScannerView.swift */; };
 		F5999CF55DDA198B08CBC5BC /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58334C42F3C9201D0A36B56 /* AppRouter.swift */; };
 		F5A24880B01910F14DEFDA1F /* CodesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 199C693945665D4AA2214CBE /* CodesView.swift */; };
 		F60EAA5CBFF71DC5823DCB1C /* AlarmIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D6F78EDDF26295D44FCE1F /* AlarmIntents.swift */; };
 		FB963E5DD9CF9F1A2C514358 /* WTFUCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9F45575B7CD6AA906C597256 /* WTFUCore */; };
+		FBA46D591E0DB04C89686A09 /* GoodMorningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC08E47ECBC0F41BFDDF12E /* GoodMorningView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +79,7 @@
 		19754D768117597F8F719134 /* WTFUCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WTFUCore; path = Packages/WTFUCore; sourceTree = SOURCE_ROOT; };
 		199C693945665D4AA2214CBE /* CodesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodesView.swift; sourceTree = "<group>"; };
 		1F1F7DC1B310852C8BABFC23 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		302EA6EC2B09701A216F400F /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
 		324D7F1BEB18D975435081B4 /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
 		3A36F13CE00E858275444F86 /* NFCReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCReader.swift; sourceTree = "<group>"; };
 		3DD8211BCA40696F327F114A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -90,9 +95,12 @@
 		89CFB2274F04101B28B8DC1B /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
 		8A7DCC6D91FD84D9319459FB /* WTFUApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUApp.swift; sourceTree = "<group>"; };
 		8B7D2C1ACFC0A667510FDD4F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		8BC08E47ECBC0F41BFDDF12E /* GoodMorningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodMorningView.swift; sourceTree = "<group>"; };
 		9653FC7DF8AD598F8D059116 /* AlarmsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmsView.swift; sourceTree = "<group>"; };
 		97E2C483B36BA4B26D378697 /* LocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStore.swift; sourceTree = "<group>"; };
+		9B74A1D86F02E69D52EA7A1F /* PasteBlockedField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteBlockedField.swift; sourceTree = "<group>"; };
 		A164905865A2028C7B7A7CB4 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A3DF4B987DFDD3FB22F29D26 /* EscapeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscapeView.swift; sourceTree = "<group>"; };
 		A5B3AAE4BE72EB57929F227D /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
 		ABE669D0D239F7C86284F642 /* WTFU.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WTFU.entitlements; sourceTree = "<group>"; };
 		AE49A5D3C20455673D63D931 /* WTFUUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WTFUUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -268,6 +276,10 @@
 		F642BAB073220926046FE1AE /* Wake */ = {
 			isa = PBXGroup;
 			children = (
+				A3DF4B987DFDD3FB22F29D26 /* EscapeView.swift */,
+				8BC08E47ECBC0F41BFDDF12E /* GoodMorningView.swift */,
+				9B74A1D86F02E69D52EA7A1F /* PasteBlockedField.swift */,
+				302EA6EC2B09701A216F400F /* ScannerView.swift */,
 				028F947CD3E7F2A27F82D0EA /* WakeFlowView.swift */,
 			);
 			path = Wake;
@@ -404,13 +416,17 @@
 				A95F3A87BF8A837D14E134B2 /* CodeChoiceView.swift in Sources */,
 				F5A24880B01910F14DEFDA1F /* CodesView.swift in Sources */,
 				7BF018BF307F8E5FFB20E1DB /* Components.swift in Sources */,
+				939BF83CD98A45BB813126A1 /* EscapeView.swift in Sources */,
+				FBA46D591E0DB04C89686A09 /* GoodMorningView.swift in Sources */,
 				0F915BC53305ECAD5891DE37 /* LocalStore.swift in Sources */,
 				A27B192D2057F3776ABCCF22 /* NFCReader.swift in Sources */,
 				C6CEB8314D6D5C920F43FABE /* OnboardingView.swift in Sources */,
+				13096FA56E712A3E292FFDFF /* PasteBlockedField.swift in Sources */,
 				5AFA19D8EF66D58037F8992B /* Records.swift in Sources */,
 				B6F1BACDC3964B3AF681CCCB /* RegisterBarcodeView.swift in Sources */,
 				36E0F7A44E3F1A667F60CB96 /* RegisterNFCView.swift in Sources */,
 				D533F7D227C3D3C5290C2161 /* RootView.swift in Sources */,
+				D0813A7A16AD247AAB3EF0D5 /* ScannerView.swift in Sources */,
 				390DE5F237245174BA820A95 /* SettingsView.swift in Sources */,
 				3048FEA0EBD01D2263E0B3E9 /* SyncEngine.swift in Sources */,
 				65F00893F4E1F5130A5A4423 /* Theme.swift in Sources */,
