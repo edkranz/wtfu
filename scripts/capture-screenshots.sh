@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 DEVICE_NAME="${DEVICE_NAME:-iPhone 17 Pro Max}"
 BUNDLE=au.kranz.wtfu
 OUT=appstore/screenshots/raw
-SCENES=(${@:-alarms editor codes settings scan escape morning})
+SCENES=(alarms editor codes settings scan escape morning)
+(( $# )) && SCENES=("$@")
 
 UDID=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
@@ -19,7 +20,7 @@ xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl ui "$UDID" appearance dark
 xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
-  --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100
+  --cellularMode active --cellularBars 4 --operatorName "" --batteryState discharging --batteryLevel 100
 
 DERIVED=build/screenshots
 xcodebuild -project WTFU.xcodeproj -scheme WTFU -configuration Debug -sdk iphonesimulator \

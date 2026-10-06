@@ -5,7 +5,7 @@ import UIKit
 import WTFUCore
 
 /// Debug builds only: `-screenshot <scene>` wipes and seeds demo data, then opens one screen for App Store screenshots
-/// (see scripts/capture-screenshots.sh). Scenes: alarms, editor, codes, settings, scan, escape, morning.
+/// (see scripts/capture-screenshots.sh). Scenes: alarms, editor, codes, settings, scan, escape, morning, ring.
 @MainActor
 enum ScreenshotMode {
     static let scene: String? = {
@@ -57,6 +57,11 @@ enum ScreenshotMode {
             let rang = Date.now.addingTimeInterval(-60)
             let parts = Calendar.current.dateComponents([.hour, .minute], from: rang)
             context.insert(AlarmRecord(spec: AlarmSpec(hour: parts.hour!, minute: parts.minute!, weekdays: Set(Weekday.allCases))))
+        }
+        if scene == "ring" {
+            // Rings at the start of the next minute: lock the simulator and wait for the system alarm.
+            let next = Calendar.current.dateComponents([.hour, .minute], from: Date.now.addingTimeInterval(60))
+            context.insert(AlarmRecord(spec: AlarmSpec(hour: next.hour!, minute: next.minute!, weekdays: Set(Weekday.allCases))))
         }
         try? context.save()
 
