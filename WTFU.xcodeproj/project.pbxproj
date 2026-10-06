@@ -27,6 +27,7 @@
 		7C19BAFA37BDFA096BE8DB61 /* WakeFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028F947CD3E7F2A27F82D0EA /* WakeFlowView.swift */; };
 		939BF83CD98A45BB813126A1 /* EscapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3DF4B987DFDD3FB22F29D26 /* EscapeView.swift */; };
 		98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
+		9F020D299B4308F9FB498CB7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B6CA824510B38EEFC62BC627 /* Assets.xcassets */; };
 		A27B192D2057F3776ABCCF22 /* NFCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A36F13CE00E858275444F86 /* NFCReader.swift */; };
 		A95F3A87BF8A837D14E134B2 /* CodeChoiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5418AC5A3C7EECEB1945868 /* CodeChoiceView.swift */; };
 		B6F1BACDC3964B3AF681CCCB /* RegisterBarcodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B54BE898476D226269AED93 /* RegisterBarcodeView.swift */; };
@@ -108,6 +109,7 @@
 		ABE669D0D239F7C86284F642 /* WTFU.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WTFU.entitlements; sourceTree = "<group>"; };
 		AE49A5D3C20455673D63D931 /* WTFUUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WTFUUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5418AC5A3C7EECEB1945868 /* CodeChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeChoiceView.swift; sourceTree = "<group>"; };
+		B6CA824510B38EEFC62BC627 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmKitScheduler.swift; sourceTree = "<group>"; };
 		C16983DC20F10EB818CABE62 /* ShortcutIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutIntents.swift; sourceTree = "<group>"; };
 		C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUAlarmMetadata.swift; sourceTree = "<group>"; };
@@ -248,6 +250,7 @@
 				3DCB53C90BEA3A58AA6B688C /* Hardware */,
 				2BE487C1EC866BCF17A8105F /* Intents */,
 				4DAC95728C19C04C704B899D /* Persistence */,
+				BE3DD1A8A0CD71BD83EE297A /* Resources */,
 				7C5A57D5AD36188FE05BA2FD /* UI */,
 			);
 			path = WTFU;
@@ -267,6 +270,14 @@
 				8B7D2C1ACFC0A667510FDD4F /* SettingsView.swift */,
 			);
 			path = Settings;
+			sourceTree = "<group>";
+		};
+		BE3DD1A8A0CD71BD83EE297A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B6CA824510B38EEFC62BC627 /* Assets.xcassets */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		C87C163CBBCD28BF9F4565FA /* Packages */ = {
@@ -342,6 +353,7 @@
 			buildConfigurationList = F21EA985E70492BF931706DD /* Build configuration list for PBXNativeTarget "WTFU" */;
 			buildPhases = (
 				6A2D886771C369531BC5520E /* Sources */,
+				3780936A77A297904E281442 /* Resources */,
 				8F26993BF365D3CEFF8DEDA5 /* Frameworks */,
 				D01057B535D1EDEB71E9F0C9 /* Embed Foundation Extensions */,
 			);
@@ -405,6 +417,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3780936A77A297904E281442 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9F020D299B4308F9FB498CB7 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3CAC0C1D4DDB87356DE72FB1 /* Sources */ = {
