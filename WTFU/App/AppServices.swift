@@ -91,9 +91,3 @@ final class AppServices {
 
     static func backgroundSync() async { await shared.sync.sync() }
 }
-
-/// Replaced in Task 13.
-@MainActor
-final class HomeMonitor {
-    func start(services: AppServices) {}
-}

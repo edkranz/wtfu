@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0B496E31BC2A4608AC85A66F /* HomeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139BA766ED818C860D59CD7B /* HomeMonitor.swift */; };
 		0F915BC53305ECAD5891DE37 /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97E2C483B36BA4B26D378697 /* LocalStore.swift */; };
 		12431815C7770A686EAD376B /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89CFB2274F04101B28B8DC1B /* AppServices.swift */; };
 		13096FA56E712A3E292FFDFF /* PasteBlockedField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B74A1D86F02E69D52EA7A1F /* PasteBlockedField.swift */; };
@@ -75,6 +76,7 @@
 /* Begin PBXFileReference section */
 		016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFULiveActivity.swift; sourceTree = "<group>"; };
 		028F947CD3E7F2A27F82D0EA /* WakeFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeFlowView.swift; sourceTree = "<group>"; };
+		139BA766ED818C860D59CD7B /* HomeMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeMonitor.swift; sourceTree = "<group>"; };
 		177EF6BD9EB8A12DEC302494 /* Records.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Records.swift; sourceTree = "<group>"; };
 		19754D768117597F8F719134 /* WTFUCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WTFUCore; path = Packages/WTFUCore; sourceTree = SOURCE_ROOT; };
 		199C693945665D4AA2214CBE /* CodesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodesView.swift; sourceTree = "<group>"; };
@@ -176,6 +178,7 @@
 			isa = PBXGroup;
 			children = (
 				324D7F1BEB18D975435081B4 /* BarcodeScannerView.swift */,
+				139BA766ED818C860D59CD7B /* HomeMonitor.swift */,
 				3A36F13CE00E858275444F86 /* NFCReader.swift */,
 			);
 			path = Hardware;
@@ -418,6 +421,7 @@
 				7BF018BF307F8E5FFB20E1DB /* Components.swift in Sources */,
 				939BF83CD98A45BB813126A1 /* EscapeView.swift in Sources */,
 				FBA46D591E0DB04C89686A09 /* GoodMorningView.swift in Sources */,
+				0B496E31BC2A4608AC85A66F /* HomeMonitor.swift in Sources */,
 				0F915BC53305ECAD5891DE37 /* LocalStore.swift in Sources */,
 				A27B192D2057F3776ABCCF22 /* NFCReader.swift in Sources */,
 				C6CEB8314D6D5C920F43FABE /* OnboardingView.swift in Sources */,
