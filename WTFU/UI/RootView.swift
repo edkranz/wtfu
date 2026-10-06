@@ -3,7 +3,11 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var tab: Tab = ScreenshotMode.initialTab
+    #else
     @State private var tab: Tab = .alarms
+    #endif
     private let services = AppServices.shared
 
     enum Tab { case alarms, codes, settings }

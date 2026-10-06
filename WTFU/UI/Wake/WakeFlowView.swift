@@ -3,7 +3,11 @@ import WTFUCore
 
 struct WakeFlowView: View {
     let occurrence: Occurrence
+    #if DEBUG
+    @State private var stage: Stage = ScreenshotMode.wakeStage ?? .scanning
+    #else
     @State private var stage: Stage = .scanning
+    #endif
 
     enum Stage: Equatable {
         case scanning

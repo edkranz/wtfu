@@ -23,6 +23,7 @@
 		4B8BA5CB112A45E08547E147 /* AlarmKitScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */; };
 		5AFA19D8EF66D58037F8992B /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177EF6BD9EB8A12DEC302494 /* Records.swift */; };
 		65F00893F4E1F5130A5A4423 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1F7DC1B310852C8BABFC23 /* Theme.swift */; };
+		6FB81B20DEE4970387EB7CCD /* ScreenshotMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD809F7FD442AE8A41E144D1 /* ScreenshotMode.swift */; };
 		70DE439ADB5A77A4505CC4FD /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
 		74A77C5A28F774B0B10B34F4 /* AlarmsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9653FC7DF8AD598F8D059116 /* AlarmsView.swift */; };
 		7BDA720B05EAB5E2AD4A513E /* EscapePhraseEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3870BAD554F75E47B3CEC34F /* EscapePhraseEditor.swift */; };
@@ -129,6 +130,7 @@
 		B5418AC5A3C7EECEB1945868 /* CodeChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeChoiceView.swift; sourceTree = "<group>"; };
 		B6CA824510B38EEFC62BC627 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmKitScheduler.swift; sourceTree = "<group>"; };
+		BD809F7FD442AE8A41E144D1 /* ScreenshotMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
 		C16983DC20F10EB818CABE62 /* ShortcutIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutIntents.swift; sourceTree = "<group>"; };
 		C20AE756589F3817DBF2D185 /* ToneChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToneChoiceView.swift; sourceTree = "<group>"; };
 		C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUAlarmMetadata.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 				D58334C42F3C9201D0A36B56 /* AppRouter.swift */,
 				89CFB2274F04101B28B8DC1B /* AppServices.swift */,
 				D80C4D21EF494B97658EBB1C /* Diagnostics.swift */,
+				BD809F7FD442AE8A41E144D1 /* ScreenshotMode.swift */,
 				A5B3AAE4BE72EB57929F227D /* SyncEngine.swift */,
 			);
 			path = App;
@@ -511,6 +514,7 @@
 				36E0F7A44E3F1A667F60CB96 /* RegisterNFCView.swift in Sources */,
 				D533F7D227C3D3C5290C2161 /* RootView.swift in Sources */,
 				D0813A7A16AD247AAB3EF0D5 /* ScannerView.swift in Sources */,
+				6FB81B20DEE4970387EB7CCD /* ScreenshotMode.swift in Sources */,
 				390DE5F237245174BA820A95 /* SettingsView.swift in Sources */,
 				E9FA12D02AA9CBB8E4EF3EA7 /* ShortcutIntents.swift in Sources */,
 				3048FEA0EBD01D2263E0B3E9 /* SyncEngine.swift in Sources */,

@@ -33,6 +33,9 @@ struct AlarmsView: View {
         .sheet(item: $editing) { record in AlarmEditorView(record: record) { editing = nil } }
         .sheet(isPresented: $creating) { AlarmEditorView(record: nil) { creating = false } }
         .task { for await state in AlarmManager.shared.authorizationUpdates { authorization = state } }
+        #if DEBUG
+        .onAppear { if let record = ScreenshotMode.editorRecord(services) { editing = record } }
+        #endif
     }
 
     private var header: some View {

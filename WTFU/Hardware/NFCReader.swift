@@ -7,7 +7,11 @@ enum NFCReaderError: Error { case unsupportedTag }
 
 @MainActor
 final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
+    #if DEBUG
+    static var isAvailable: Bool { NFCTagReaderSession.readingAvailable || ScreenshotMode.fakesNFC }
+    #else
     static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
+    #endif
 
     private var session: NFCTagReaderSession?
     private var continuation: CheckedContinuation<NFCRead, Error>?
