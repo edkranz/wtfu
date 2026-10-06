@@ -40,8 +40,12 @@ struct RegisterBarcodeView: View {
 
     private func save() {
         guard let scanned else { return }
-        context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))))
-        try? context.save()
-        onDone()
+        Task {
+            if await AppServices.shared.guarded(.editCodes) {
+                context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))))
+                try? context.save()
+            }
+            onDone()
+        }
     }
 }

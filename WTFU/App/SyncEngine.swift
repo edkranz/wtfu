@@ -47,7 +47,19 @@ final class SyncEngine {
         }
         lastOutput = report.output
         lastErrors = report.errors
+        disableFinishedOneOffs(input, now: now)
         scheduleRefresh()
+    }
+
+    /// A one-off that has rung switches itself off, like the Clock app.
+    private func disableFinishedOneOffs(_ input: PlannerInput, now: Date) {
+        let finished = Set(ChainPlanner().finishedOneOffs(input.alarms, settings: input.settings, dismissed: input.dismissed, now: now))
+        guard !finished.isEmpty else { return }
+        let context = services.container.mainContext
+        for record in (try? context.fetch(FetchDescriptor<AlarmRecord>())) ?? [] where finished.contains(record.id) {
+            record.isEnabled = false
+        }
+        try? context.save()
     }
 
     private func scheduleRefresh() {

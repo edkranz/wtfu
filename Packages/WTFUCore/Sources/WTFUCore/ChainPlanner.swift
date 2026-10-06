@@ -83,6 +83,17 @@ public struct ChainPlanner: Sendable {
                 candidates.append((occurrence, chain, away))
             }
         }
+        // An occurrence that already started stays until its chain ends, even if a time-zone change
+        // means the calculator no longer produces it (started ones are the past keys of awayDecisions).
+        let enabled = Dictionary(input.alarms.filter(\.isEnabled).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for (occurrence, away) in input.awayDecisions where occurrence.start <= input.now && decisions[occurrence] == nil {
+            guard let alarm = enabled[occurrence.alarmID], !input.dismissed.contains(occurrence) else { continue }
+            let chain = alarm.chain(input.settings)
+            guard occurrence.start.addingTimeInterval(chain.duration) > input.now else { continue }
+            decisions[occurrence] = away
+            if away && input.settings.awayBehaviour == .skip { continue }
+            candidates.append((occurrence, chain, away))
+        }
         candidates.sort { $0.occurrence.start < $1.occurrence.start }
 
         var planned: [PlannedAlarm] = []
@@ -136,5 +147,18 @@ public struct ChainPlanner: Sendable {
         let past = sorted.filter { $0.fireDate <= now }
         let future = sorted.filter { $0.fireDate > now }.prefix(Self.budget)
         return past + future
+    }
+}
+
+extension ChainPlanner {
+    /// Enabled one-off alarms whose single occurrence has been dismissed or has run its full chain.
+    public func finishedOneOffs(_ alarms: [AlarmSpec], settings: AppSettings, dismissed: Set<Occurrence>, now: Date) -> [UUID] {
+        let calculator = OccurrenceCalculator(calendar: calendar)
+        return alarms.filter { alarm in
+            guard alarm.isEnabled, alarm.weekdays.isEmpty, let day = alarm.oneOffDay else { return false }
+            let dayEnd = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) ?? day
+            guard let start = calculator.starts(of: alarm, from: calendar.startOfDay(for: day), through: dayEnd).first else { return false }
+            return dismissed.contains(Occurrence(alarmID: alarm.id, start: start)) || start.addingTimeInterval(alarm.chain(settings).duration) <= now
+        }.map(\.id)
     }
 }

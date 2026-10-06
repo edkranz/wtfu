@@ -43,29 +43,34 @@ final class HomeMonitor: NSObject, CLLocationManagerDelegate {
             $0.home = nil
             $0.monitoredAway = nil
         }
-        eventsTask?.cancel()
         Task {
             await monitor?.remove(Self.conditionID)
             await services?.sync.sync()
         }
     }
 
+    /// Core Location allows one open monitor per name, so it is created once and only its condition is replaced.
     private func restartMonitoring() async {
-        eventsTask?.cancel()
         guard let home = services?.local.state.home else { return }
         if session == nil { session = CLServiceSession(authorization: .always) }
-        let monitor = await CLMonitor(Self.monitorName)
-        self.monitor = monitor
+        let monitor: CLMonitor
+        if let existing = self.monitor {
+            monitor = existing
+        } else {
+            monitor = await CLMonitor(Self.monitorName)
+            self.monitor = monitor
+            eventsTask = Task { [weak self] in
+                do {
+                    for try await event in await monitor.events {
+                        await self?.handle(event)
+                    }
+                } catch {}
+            }
+        }
+        await monitor.remove(Self.conditionID)
         await monitor.add(CLMonitor.CircularGeographicCondition(
             center: CLLocationCoordinate2D(latitude: home.latitude, longitude: home.longitude), radius: home.radius
         ), identifier: Self.conditionID)
-        eventsTask = Task { [weak self] in
-            do {
-                for try await event in await monitor.events {
-                    await self?.handle(event)
-                }
-            } catch {}
-        }
     }
 
     private func handle(_ event: CLMonitor.Event) async {

@@ -88,8 +88,12 @@ struct RegisterNFCView: View {
 
     private func save() {
         guard let kind else { return }
-        context.insert(CodeRecord(spec: CodeSpec(name: name, kind: kind)))
-        try? context.save()
-        onDone()
+        Task {
+            if await AppServices.shared.guarded(.editCodes) {
+                context.insert(CodeRecord(spec: CodeSpec(name: name, kind: kind)))
+                try? context.save()
+            }
+            onDone()
+        }
     }
 }

@@ -9,7 +9,6 @@ struct RootView: View {
     enum Tab { case alarms, codes, settings }
 
     var body: some View {
-        @Bindable var router = services.router
         Group {
             if services.local.state.onboarded {
                 VStack(spacing: 0) {
@@ -29,7 +28,6 @@ struct RootView: View {
         }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
-        .fullScreenCover(item: $router.scanTarget) { WakeFlowView(occurrence: $0) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { Task { await services.activate() } }
         }

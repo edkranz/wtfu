@@ -80,7 +80,9 @@ struct SetAlarmEnabledIntent: AppIntent {
         guard services.allows(.editAlarm(alarm.id)) else { throw IntentMessage(localizedStringResource: "That alarm is ringing. Go scan.") }
         let id = alarm.id
         let records = try services.container.mainContext.fetch(FetchDescriptor<AlarmRecord>(predicate: #Predicate { $0.id == id }))
-        records.first?.isEnabled = enabled
+        if let record = records.first {
+            if enabled { record.apply(record.spec.enabled(now: .now)) } else { record.isEnabled = false }
+        }
         try? services.container.mainContext.save()
         await services.sync.sync()
         return .result()

@@ -48,6 +48,12 @@ final class AppServices {
 
     func allows(_ action: GuardedAction) -> Bool { LockPolicy.allows(action, active: activeOccurrences) }
 
+    /// Re-plans first so the lock reflects what is ringing now, not when the screen was opened.
+    func guarded(_ action: GuardedAction) async -> Bool {
+        await sync.sync()
+        return allows(action)
+    }
+
     func alarms() -> [AlarmSpec] {
         ((try? container.mainContext.fetch(FetchDescriptor<AlarmRecord>())) ?? []).map(\.spec)
     }

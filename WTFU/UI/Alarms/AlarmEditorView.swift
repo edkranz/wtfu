@@ -44,8 +44,14 @@ struct AlarmEditorView: View {
                     }
                     if let record {
                         Button("Delete", role: .destructive) {
-                            context.delete(record)
-                            Task { await services.sync.sync(); onDone() }
+                            Task {
+                                if await services.guarded(.editAlarm(record.id)) {
+                                    context.delete(record)
+                                    try? context.save()
+                                    await services.sync.sync()
+                                }
+                                onDone()
+                            }
                         }
                         .font(Theme.sans(16))
                         .padding(.top, 40)
@@ -131,6 +137,18 @@ struct AlarmEditorView: View {
     }
 
     private func save() {
+        Task {
+            if let record, !(await services.guarded(.editAlarm(record.id))) {
+                onDone()
+                return
+            }
+            apply()
+            await services.sync.sync()
+            onDone()
+        }
+    }
+
+    private func apply() {
         var spec = record?.spec ?? AlarmSpec(hour: hour24, minute: minute)
         spec.hour = hour24
         spec.minute = minute
@@ -142,6 +160,5 @@ struct AlarmEditorView: View {
         spec.chainOverride = chainOverride
         if let record { record.apply(spec) } else { context.insert(AlarmRecord(spec: spec)) }
         try? context.save()
-        Task { await services.sync.sync(); onDone() }
     }
 }

@@ -63,3 +63,11 @@ public enum LockPolicy {
         return false
     }
 }
+
+public enum WakeTarget {
+    /// Keep the wake flow on its occurrence while it rings; move to another ringing one if it stopped.
+    public static func next(current: Occurrence?, active: [Occurrence]) -> Occurrence? {
+        if let current, active.contains(current) { return current }
+        return active.first ?? current
+    }
+}

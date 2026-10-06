@@ -84,8 +84,12 @@ struct AlarmsView: View {
             }
             Spacer()
             Toggle("Enabled", isOn: Binding(get: { alarm.isEnabled }, set: { newValue in
-                alarm.isEnabled = newValue
-                Task { await services.sync.sync() }
+                Task {
+                    guard await services.guarded(.editAlarm(alarm.id)) else { return }
+                    if newValue { alarm.apply(alarm.spec.enabled(now: .now)) } else { alarm.isEnabled = false }
+                    try? context.save()
+                    await services.sync.sync()
+                }
             }))
             .toggleStyle(CapsuleToggleStyle())
             .labelsHidden()
@@ -101,8 +105,12 @@ struct AlarmsView: View {
         .contextMenu {
             if !locked {
                 Button("Delete", role: .destructive) {
-                    context.delete(alarm)
-                    Task { await services.sync.sync() }
+                    Task {
+                        guard await services.guarded(.editAlarm(alarm.id)) else { return }
+                        context.delete(alarm)
+                        try? context.save()
+                        await services.sync.sync()
+                    }
                 }
             }
         }

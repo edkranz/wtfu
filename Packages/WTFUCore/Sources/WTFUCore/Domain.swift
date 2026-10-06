@@ -87,3 +87,16 @@ public struct Occurrence: Hashable, Codable, Identifiable, Sendable {
 
     public var id: String { "\(alarmID.uuidString)@\(Int(start.timeIntervalSince1970))" }
 }
+
+extension AlarmSpec {
+    /// Switches the alarm on; a one-off whose time has passed moves to its next valid day.
+    public func enabled(now: Date, calendar: Calendar = .current) -> AlarmSpec {
+        var copy = self
+        copy.isEnabled = true
+        if weekdays.isEmpty, let day = oneOffDay,
+           (calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day) <= now {
+            copy.oneOffDay = OccurrenceCalculator.oneOffDay(hour: hour, minute: minute, now: now, calendar: calendar)
+        }
+        return copy
+    }
+}

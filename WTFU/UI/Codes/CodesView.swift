@@ -29,7 +29,13 @@ struct CodesView: View {
                     .contextMenu {
                         if !locked {
                             Button("Rename") { newName = code.name; renaming = code }
-                            Button("Delete", role: .destructive) { context.delete(code); try? context.save() }
+                            Button("Delete", role: .destructive) {
+                                Task {
+                                    guard await services.guarded(.editCodes) else { return }
+                                    context.delete(code)
+                                    try? context.save()
+                                }
+                            }
                         }
                     }
                 }
@@ -51,7 +57,15 @@ struct CodesView: View {
         }
         .alert("Rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
-            Button("Save") { renaming?.name = newName; try? context.save(); renaming = nil }
+            Button("Save") {
+                let code = renaming
+                renaming = nil
+                Task {
+                    guard await services.guarded(.editCodes) else { return }
+                    code?.name = newName
+                    try? context.save()
+                }
+            }
             Button("Cancel", role: .cancel) { renaming = nil }
         }
     }

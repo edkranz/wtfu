@@ -45,6 +45,7 @@ struct ScannerView: View {
         .task {
             while !Task.isCancelled {
                 await services.extendGrace(for: occurrence)
+                services.router.present(services.activeOccurrences)  // move on if this occurrence stopped and another rings
                 try? await Task.sleep(for: .seconds(10))
             }
         }

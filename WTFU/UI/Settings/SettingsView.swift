@@ -32,13 +32,16 @@ struct SettingsView: View {
                     Button("Use current location") {
                         locating = true
                         Task {
+                            guard await services.guarded(.changeAwayMode) else { locating = false; return }
                             _ = await services.home.setHomeToCurrentLocation()
                             locating = false
                             await services.sync.sync()
                         }
                     }
                     if services.local.state.home != nil {
-                        Button("Clear", role: .destructive) { services.home.clearHome() }
+                        Button("Clear", role: .destructive) {
+                            Task { if await services.guarded(.changeAwayMode) { services.home.clearHome() } }
+                        }
                     }
                 } label: {
                     HairlineRow(title: "Home", systemImage: "house") {
@@ -48,8 +51,11 @@ struct SettingsView: View {
                 .disabled(!services.allows(.changeAwayMode))
                 HairlineRow(title: "When away") {
                     Picker("When away", selection: Binding(get: { settings.awayBehaviour }, set: { value in
-                        services.local.update { $0.settings.awayBehaviour = value }
-                        Task { await services.sync.sync() }
+                        Task {
+                            guard await services.guarded(.changeAwayMode) else { return }
+                            services.local.update { $0.settings.awayBehaviour = value }
+                            await services.sync.sync()
+                        }
                     })) {
                         Text("Skip").tag(AwayBehaviour.skip)
                         Text("Ring").tag(AwayBehaviour.ringOnce)
@@ -80,7 +86,11 @@ struct SettingsView: View {
         .alert("Escape phrase", isPresented: $editingPhrase) {
             TextField("Phrase", text: $phrase)
             Button("Save") {
-                if EscapePhrase.isAcceptable(phrase) { services.local.update { $0.settings.escapePhrase = phrase } }
+                let candidate = phrase
+                Task {
+                    guard EscapePhrase.isAcceptable(candidate), await services.guarded(.editSettings) else { return }
+                    services.local.update { $0.settings.escapePhrase = candidate }
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -92,8 +102,11 @@ struct SettingsView: View {
         Menu {
             ForEach(options, id: \.1) { label, value in
                 Button(label) {
-                    set(value)
-                    Task { await services.sync.sync() }
+                    Task {
+                        guard await services.guarded(.editSettings) else { return }
+                        set(value)
+                        await services.sync.sync()
+                    }
                 }
             }
         } label: {
