@@ -8,12 +8,16 @@ struct RegisterBarcodeView: View {
     @Environment(\.modelContext) private var context
     @State private var scanned: (symbology: String, payload: String)?
     @State private var name = ""
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
                 if scanned == nil && BarcodeScannerView.isAvailable {
-                    BarcodeScannerView { symbology, payload in scanned = (symbology, payload) }
+                    BarcodeScannerView(stopsOnFirstScan: true) { symbology, payload in
+                        scanned = (symbology, payload)
+                        nameFocused = true
+                    }
                 } else {
                     Color(white: 0.11)
                     if let scanned {
@@ -27,7 +31,7 @@ struct RegisterBarcodeView: View {
             if scanned != nil {
                 VStack(alignment: .leading, spacing: 10) {
                     Theme.label("Name")
-                    TextField("", text: $name).font(Theme.serif(32)).padding(.bottom, 8).overlay(alignment: .bottom) { Hairline(color: Theme.ink) }
+                    TextField("", text: $name).focused($nameFocused).font(Theme.serif(32)).padding(.bottom, 8).overlay(alignment: .bottom) { Hairline(color: Theme.ink) }
                     Button("Save", action: save).font(Theme.sans(17, weight: .regular)).frame(maxWidth: .infinity, minHeight: 56)
                         .overlay(Capsule().stroke(Theme.ink, lineWidth: 1)).padding(.top, 24).disabled(name.isEmpty)
                 }

@@ -1,19 +1,6 @@
 import SwiftUI
 import WTFUCore
 
-struct Sparkle: Shape {
-    func path(in rect: CGRect) -> Path {
-        let c = CGPoint(x: rect.midX, y: rect.midY)
-        var p = Path()
-        p.move(to: CGPoint(x: c.x, y: rect.minY))
-        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: c.y), control: c)
-        p.addQuadCurve(to: CGPoint(x: c.x, y: rect.maxY), control: c)
-        p.addQuadCurve(to: CGPoint(x: rect.minX, y: c.y), control: c)
-        p.addQuadCurve(to: CGPoint(x: c.x, y: rect.minY), control: c)
-        return p
-    }
-}
-
 struct Wordmark: View {
     var size: CGFloat = 24
 
@@ -23,7 +10,6 @@ struct Wordmark: View {
             HStack(spacing: size * 0.18) {
                 Text("f***").italic()
                 Text("up!")
-                Sparkle().stroke(Theme.ink, lineWidth: max(0.8, size / 24)).frame(width: size * 0.45, height: size * 0.45)
             }
         }
         .font(Theme.serif(size))

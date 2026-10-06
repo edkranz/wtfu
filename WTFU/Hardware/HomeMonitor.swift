@@ -1,16 +1,15 @@
 import CoreLocation
 import Foundation
 import Observation
+import WTFUCore
 
 @MainActor
 @Observable
 final class HomeMonitor: NSObject, CLLocationManagerDelegate {
-    private static let monitorName = "wtfu-home"
-    private static let conditionID = "home"
-
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private var session: CLServiceSession?
-    @ObservationIgnored private var monitor: CLMonitor?
+    /// One shared creation task: Core Location allows one open monitor per name, and concurrent callers must not race.
+    @ObservationIgnored private var monitorTask: Task<CLMonitor, Never>?
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
     @ObservationIgnored private weak var services: AppServices?
     private(set) var authorization: CLAuthorizationStatus = .notDetermined
@@ -23,19 +22,35 @@ final class HomeMonitor: NSObject, CLLocationManagerDelegate {
         Task { await restartMonitoring() }
     }
 
+    /// Saves the current location as home. Takes the first fix within 200 m, or the best one seen within 20 s.
     func setHomeToCurrentLocation() async -> Bool {
-        session = CLServiceSession(authorization: .always)
-        do {
-            for try await update in CLLocationUpdate.liveUpdates() {
-                guard let location = update.location, location.horizontalAccuracy < 100 else { continue }
-                services?.local.update {
-                    $0.home = HomeLocation(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
+        if session == nil { session = CLServiceSession(authorization: .always) }
+        let finder = Task { () -> CLLocation? in
+            var best: CLLocation?
+            do {
+                for try await update in CLLocationUpdate.liveUpdates() {
+                    if let location = update.location, location.horizontalAccuracy >= 0,
+                       location.horizontalAccuracy < (best?.horizontalAccuracy ?? .infinity) {
+                        best = location
+                    }
+                    if let best, best.horizontalAccuracy <= 200 { break }
+                    if update.authorizationDenied || update.authorizationDeniedGlobally || Task.isCancelled { break }
                 }
-                await restartMonitoring()
-                return true
-            }
-        } catch {}
-        return false
+            } catch {}
+            return best
+        }
+        let timeout = Task {
+            try? await Task.sleep(for: .seconds(20))
+            finder.cancel()
+        }
+        let found = await finder.value
+        timeout.cancel()
+        guard let best = found else { return false }
+        services?.local.update {
+            $0.home = HomeLocation(latitude: best.coordinate.latitude, longitude: best.coordinate.longitude)
+        }
+        await restartMonitoring()
+        return true
     }
 
     func clearHome() {
@@ -44,33 +59,34 @@ final class HomeMonitor: NSObject, CLLocationManagerDelegate {
             $0.monitoredAway = nil
         }
         Task {
-            await monitor?.remove(Self.conditionID)
+            await monitor().remove(HomeRegion.conditionID)
             await services?.sync.sync()
         }
     }
 
-    /// Core Location allows one open monitor per name, so it is created once and only its condition is replaced.
+    private func monitor() async -> CLMonitor {
+        if let monitorTask { return await monitorTask.value }
+        let task = Task { await CLMonitor(HomeRegion.monitorName) }
+        monitorTask = task
+        let monitor = await task.value
+        eventsTask = Task { [weak self] in
+            do {
+                for try await event in await monitor.events {
+                    await self?.handle(event)
+                }
+            } catch {}
+        }
+        return monitor
+    }
+
     private func restartMonitoring() async {
         guard let home = services?.local.state.home else { return }
         if session == nil { session = CLServiceSession(authorization: .always) }
-        let monitor: CLMonitor
-        if let existing = self.monitor {
-            monitor = existing
-        } else {
-            monitor = await CLMonitor(Self.monitorName)
-            self.monitor = monitor
-            eventsTask = Task { [weak self] in
-                do {
-                    for try await event in await monitor.events {
-                        await self?.handle(event)
-                    }
-                } catch {}
-            }
-        }
-        await monitor.remove(Self.conditionID)
+        let monitor = await monitor()
+        await monitor.remove(HomeRegion.conditionID)
         await monitor.add(CLMonitor.CircularGeographicCondition(
             center: CLLocationCoordinate2D(latitude: home.latitude, longitude: home.longitude), radius: home.radius
-        ), identifier: Self.conditionID)
+        ), identifier: HomeRegion.conditionID)
     }
 
     private func handle(_ event: CLMonitor.Event) async {

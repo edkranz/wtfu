@@ -33,10 +33,13 @@ struct AlarmsView: View {
         HStack(alignment: .top) {
             Wordmark(size: 24)
             Spacer()
-            Image(systemName: services.local.isAway ? "house.slash" : "house")
-                .font(.system(size: 20, weight: .ultraLight))
-                .frame(width: 44, height: 44)
-                .accessibilityLabel(services.local.isAway ? "Away" : "At home")
+            if services.local.state.home != nil || services.local.state.awayOverride {
+                // Home/away status: only meaningful once home is set (or away mode is forced on).
+                Image(systemName: services.local.isAway ? "house.slash" : "house")
+                    .font(.system(size: 20, weight: .ultraLight))
+                    .frame(width: 44, height: 44)
+                    .accessibilityLabel(services.local.isAway ? "Away, alarms skipped" : "At home")
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)

@@ -5,6 +5,7 @@ struct SettingsView: View {
     @State private var editingPhrase = false
     @State private var phrase = ""
     @State private var locating = false
+    @State private var locationFailed = false
     private let services = AppServices.shared
 
     var body: some View {
@@ -33,7 +34,7 @@ struct SettingsView: View {
                         locating = true
                         Task {
                             guard await services.guarded(.changeAwayMode) else { locating = false; return }
-                            _ = await services.home.setHomeToCurrentLocation()
+                            locationFailed = !(await services.home.setHomeToCurrentLocation())
                             locating = false
                             await services.sync.sync()
                         }
@@ -45,7 +46,7 @@ struct SettingsView: View {
                     }
                 } label: {
                     HairlineRow(title: "Home", systemImage: "house") {
-                        Text(locating ? "…" : services.local.state.home == nil ? "Not set" : "Set")
+                        Text(locating ? "Locating…" : locationFailed ? "No location" : services.local.state.home == nil ? "Not set" : "Set")
                     }
                 }
                 .disabled(!services.allows(.changeAwayMode))

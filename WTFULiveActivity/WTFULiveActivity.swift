@@ -39,11 +39,11 @@ struct AlarmLiveActivity: Widget {
                         .accessibilityLabel("Scan")
                 }
             } compactLeading: {
-                Image(systemName: "sparkle")
+                Image(systemName: "alarm")
             } compactTrailing: {
                 Countdown(state: context.state).font(.system(.body, design: .serif)).monospacedDigit().frame(maxWidth: 44)
             } minimal: {
-                Image(systemName: "sparkle")
+                Image(systemName: "alarm")
             }
             .widgetURL(scanURL(context))
         }
