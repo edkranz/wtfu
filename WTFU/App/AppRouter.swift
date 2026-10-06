@@ -11,10 +11,12 @@ final class AppRouter {
 
     func present(_ active: [Occurrence]) {
         scanTarget = WakeTarget.next(current: scanTarget, active: active)
+        if let scanTarget { Diagnostics.log("wake flow → \(scanTarget.alarmID.short)@\(scanTarget.start.formatted(date: .omitted, time: .standard))") }
         show()
     }
 
     func close() {
+        Diagnostics.log("wake flow closed")
         scanTarget = nil
         window?.isHidden = true
         window = nil

@@ -33,9 +33,12 @@ targets:
       path: WTFU/Info.plist
       properties:
         CFBundleDisplayName: WTFU
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSAlarmKitUsageDescription: WTFU sets alarms that keep ringing until you scan your code.
         NSSupportsLiveActivities: true
         NFCReaderUsageDescription: WTFU reads your tag to stop the alarm.

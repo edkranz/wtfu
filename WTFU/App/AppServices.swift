@@ -21,6 +21,7 @@ final class AppServices {
 
     /// Called once from the App initialiser.
     func start() {
+        Diagnostics.log("launch state=\(UIApplication.shared.applicationState.rawValue) home=\(local.state.home != nil) away=\(local.isAway)")
         let center = NotificationCenter.default
         for name in [UIApplication.significantTimeChangeNotification, .NSSystemTimeZoneDidChange] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { _ in
@@ -31,16 +32,28 @@ final class AppServices {
         Task {
             for await _ in AlarmManager.shared.authorizationUpdates { await sync.sync() }
         }
+        Task {
+            var last: [UUID: String] = [:]
+            for await alarms in AlarmManager.shared.alarmUpdates {
+                let now = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, "\($0.state)") })
+                for (id, state) in now where last[id] != state && state != "scheduled" { Diagnostics.log("alarmkit \(id.short) → \(state)") }
+                let gone = Set(last.keys).subtracting(now.keys).filter { last[$0] != "scheduled" }
+                for id in gone { Diagnostics.log("alarmkit \(id.short) → gone (was \(last[id] ?? "?"))") }
+                last = now
+            }
+        }
     }
 
     /// App foregrounded, intent ran or deep link opened: resync, then show the scanner if something is ringing.
     func activate() async {
         await sync.sync()
+        Diagnostics.log("activate active=\(activeOccurrences.map { $0.alarmID.short + "@" + $0.start.formatted(date: .omitted, time: .standard) })")
         router.present(activeOccurrences)
     }
 
     func handle(_ url: URL) async {
         guard url.scheme == "wtfu" else { return }
+        Diagnostics.log("open url \(url.absoluteString)")
         await activate()
     }
 
@@ -80,6 +93,7 @@ final class AppServices {
                 ringsHeard: ChainPlanner.ringsHeard(start: target.start, chain: chain, dismissedAt: now)
             ))
         }
+        Diagnostics.log("dismiss \(targets.count) occurrence(s) by \(method.rawValue) \(code?.name ?? "")")
         try? container.mainContext.save()
         if let code { local.update { $0.lastScannerMode = code.kind.isNFC ? .nfc : .camera } }
         await sync.sync()
@@ -91,6 +105,7 @@ final class AppServices {
         let before = ledger.pausedUntil[occurrence]
         let after = ledger.extend(occurrence, now: .now, budget: local.state.settings.graceBudget)
         guard after != before else { return }
+        Diagnostics.log("grace hold until \(after?.formatted(date: .omitted, time: .standard) ?? "none") consumed=\(Int(ledger.consumed[occurrence] ?? 0))s")
         local.update { $0.grace = ledger }
         await sync.sync()
     }

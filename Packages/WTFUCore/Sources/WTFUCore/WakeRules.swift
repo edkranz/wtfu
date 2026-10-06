@@ -71,3 +71,19 @@ public enum WakeTarget {
         return active.first ?? current
     }
 }
+
+/// "Good morning." only when it is; the wake-up screen greets by time of day.
+public enum Greeting: String, Sendable {
+    case morning, afternoon, evening, night
+
+    public static func at(_ date: Date, calendar: Calendar = .current) -> Greeting {
+        switch calendar.component(.hour, from: date) {
+        case 4..<12: .morning
+        case 12..<17: .afternoon
+        case 17..<22: .evening
+        default: .night
+        }
+    }
+
+    public var word: String { rawValue + "." }
+}

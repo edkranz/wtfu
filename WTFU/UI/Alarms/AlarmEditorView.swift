@@ -75,14 +75,14 @@ struct AlarmEditorView: View {
     private var timeWheel: some View {
         HStack(spacing: 0) {
             Picker("Hour", selection: $hour12) {
-                ForEach(1...12, id: \.self) { Text("\($0)").font(Theme.serif(44)).tag($0) }
+                ForEach(1...12, id: \.self) { Text("\($0)").font(Theme.serif(26)).tag($0) }
             }
             Picker("Minute", selection: $minute) {
-                ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(Theme.serif(44)).tag($0) }
+                ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(Theme.serif(26)).tag($0) }
             }
             Picker("AM or PM", selection: $isPM) {
-                Text("am").font(Theme.serif(28, italic: true)).tag(false)
-                Text("pm").font(Theme.serif(28, italic: true)).tag(true)
+                Text("am").font(Theme.serif(22, italic: true)).tag(false)
+                Text("pm").font(Theme.serif(22, italic: true)).tag(true)
             }
         }
         .pickerStyle(.wheel)

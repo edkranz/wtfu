@@ -47,6 +47,9 @@ final class SyncEngine {
         }
         lastOutput = report.output
         lastErrors = report.errors
+        if report.scheduled + report.cancelled > 0 || !report.errors.isEmpty || !report.output.active.isEmpty {
+            Diagnostics.log("sync +\(report.scheduled) -\(report.cancelled) active=\(report.output.active.count) away=\(input.isAway) paused=\(input.pausedUntil.count) errors=\(report.errors.prefix(3))")
+        }
         disableFinishedOneOffs(input, now: now)
         scheduleRefresh()
     }

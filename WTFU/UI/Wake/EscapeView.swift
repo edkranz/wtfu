@@ -15,7 +15,7 @@ struct EscapeView: View {
         let matches = EscapePhrase.matches(typed, phrase: phrase)
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onBack) { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Back to scanner")
-            (Text(String(phrase.prefix(done))) + Text(String(phrase.dropFirst(done))).foregroundStyle(Theme.hairline))
+            Text("\(Text(String(phrase.prefix(done))))\(Text(String(phrase.dropFirst(done))).foregroundStyle(Theme.hairline))")
                 .font(Theme.serif(40, italic: true))
                 .padding(.top, 56)
             PasteBlockedField(text: $typed)

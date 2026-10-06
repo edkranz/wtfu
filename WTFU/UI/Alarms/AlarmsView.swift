@@ -47,10 +47,16 @@ struct AlarmsView: View {
 
     @ViewBuilder private var hero: some View {
         if let next = services.sync.lastOutput?.upcoming.first, let alarm = alarms.first(where: { $0.id == next.alarmID }) {
-            VStack(alignment: .leading, spacing: 6) {
-                Theme.label(dayLabel(next.start))
-                TimeText(hour: alarm.hour, minute: alarm.minute, size: 128)
+            Button { if services.allows(.editAlarm(alarm.id)) { editing = alarm } } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Theme.label(dayLabel(next.start))
+                    TimeText(hour: alarm.hour, minute: alarm.minute, size: 128)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Edit this alarm")
             .padding(.horizontal, 24)
             .padding(.top, 48)
             .padding(.bottom, 32)

@@ -29,6 +29,7 @@ struct RootView: View {
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .onChange(of: scenePhase, initial: true) { _, phase in
+            Diagnostics.log("scene \(phase)")
             if phase == .active { Task { await services.activate() } }
         }
         .onOpenURL { url in Task { await services.handle(url) } }

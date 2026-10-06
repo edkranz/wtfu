@@ -3,7 +3,6 @@ import WTFUCore
 
 struct SettingsView: View {
     @State private var editingPhrase = false
-    @State private var phrase = ""
     @State private var locating = false
     @State private var locationFailed = false
     private let services = AppServices.shared
@@ -75,7 +74,6 @@ struct SettingsView: View {
                 Spacer().frame(height: 28)
                 Hairline()
                 Button {
-                    phrase = settings.escapePhrase
                     editingPhrase = true
                 } label: {
                     HairlineRow(title: "Escape phrase") { Image(systemName: "chevron.right") }
@@ -84,19 +82,7 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .disabled(locked)
         }
-        .alert("Escape phrase", isPresented: $editingPhrase) {
-            TextField("Phrase", text: $phrase)
-            Button("Save") {
-                let candidate = phrase
-                Task {
-                    guard EscapePhrase.isAcceptable(candidate), await services.guarded(.editSettings) else { return }
-                    services.local.update { $0.settings.escapePhrase = candidate }
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("\(EscapePhrase.minimumLength)+ characters")
-        }
+        .fullScreenCover(isPresented: $editingPhrase) { EscapePhraseEditor { editingPhrase = false } }
     }
 
     private func menuRow(_ title: String, value: String, options: [(String, Double)], set: @escaping (Double) -> Void) -> some View {

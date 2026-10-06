@@ -1,4 +1,5 @@
 import SwiftUI
+import WTFUCore
 
 struct GoodMorningView: View {
     let start: Date
@@ -8,8 +9,11 @@ struct GoodMorningView: View {
     var body: some View {
         VStack(spacing: 0) {
             Sun().stroke(.black, lineWidth: 1).frame(width: 180, height: 110).padding(.top, 140)
-            (Text("Good\n").font(Theme.serif(64)) + Text("morning.").font(Theme.serif(64, italic: true)))
-                .padding(.top, 36)
+            VStack(spacing: 0) {
+                Text("Good").font(Theme.serif(64))
+                Text(Greeting.at(dismissedAt).word).font(Theme.serif(64, italic: true))
+            }
+            .padding(.top, 36)
             Text("\(dismissedAt.formatted(date: .omitted, time: .shortened)) · \(max(0, Int(dismissedAt.timeIntervalSince(start) / 60))) MIN")
                 .font(Theme.sans(12, weight: .regular))
                 .tracking(2.8)
