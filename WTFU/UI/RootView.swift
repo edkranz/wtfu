@@ -28,9 +28,13 @@ struct RootView: View {
         }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
-        .onChange(of: scenePhase, initial: true) { _, phase in
+        .onChange(of: scenePhase, initial: true) { old, phase in
             Diagnostics.log("scene \(phase)")
-            if phase == .active { Task { await services.activate() } }
+            // Coming from the background (or a fresh launch) means the user opened the app. inactive → active is
+            // just an alert or system sheet passing over it — e.g. the alarm itself firing — and must not count.
+            if phase == .active {
+                Task { await services.activate(cause: .sceneActive(fromBackground: old == .background || old == phase)) }
+            }
         }
         .onOpenURL { url in Task { await services.handle(url) } }
     }

@@ -16,11 +16,12 @@ struct RegisterBarcodeView: View {
             ZStack {
                 if BarcodeScannerView.isAvailable {
                     // Stays mounted after the read so the camera isn't torn down while the keyboard comes up.
+                    // Called twice per read: at once (outline), then again with the captured frame.
                     BarcodeScannerView(stopsOnFirstScan: true) { hit in
-                        Diagnostics.log("register barcode: read \(hit.symbology) (\(hit.payload.count) chars) frame=\(hit.frozenFrame != nil)")
-                        self.hit = hit
-                        Task {
-                            try? await Task.sleep(for: .milliseconds(250))  // let the frozen frame land before the keyboard animates in
+                        let first = self.hit == nil
+                        withAnimation(.easeIn(duration: 0.15)) { self.hit = hit }
+                        if first {
+                            Diagnostics.log("register barcode: read \(hit.symbology) (\(hit.payload.count) chars)")
                             nameFocused = true
                         }
                     }

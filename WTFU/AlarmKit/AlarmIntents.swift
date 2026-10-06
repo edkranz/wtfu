@@ -19,7 +19,7 @@ struct ScanIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         Diagnostics.log("ScanIntent \(alarmKitID.prefix(4)) app=\(UIApplication.shared.applicationState.rawValue)")
         if let id = UUID(uuidString: alarmKitID) { try? AlarmManager.shared.countdown(id: id) }
-        await AppServices.shared.activate()
+        await AppServices.shared.activate(cause: .scanButton)
         return .result()
     }
 }

@@ -87,3 +87,44 @@ public enum Greeting: String, Sendable {
 
     public var word: String { rawValue + "." }
 }
+
+/// Whether the user has deliberately started dealing with the ringing alarm. Only then may the scanner hold the chain
+/// back ("grace"); an alarm firing while the app happens to be open must keep ringing.
+public struct WakeEngagement: Sendable {
+    public enum Event: Sendable, CustomStringConvertible {
+        /// The wake flow was shown for a (new) occurrence: starts unengaged.
+        case presented
+        /// The alarm's Scan button.
+        case scanButton
+        /// Tapping the alarm or its Live Activity (deep link).
+        case openedLink
+        /// The app became active; `fromBackground` means the user opened it, not an alert passing over it.
+        case sceneActive(fromBackground: Bool)
+        /// Any touch on the scanner screen.
+        case touchedScanner
+
+        public var description: String {
+            switch self {
+            case .presented: "presented"
+            case .scanButton: "scanButton"
+            case .openedLink: "openedLink"
+            case .sceneActive(let fromBackground): "sceneActive(fromBackground: \(fromBackground))"
+            case .touchedScanner: "touchedScanner"
+            }
+        }
+    }
+
+    public private(set) var engaged = false
+
+    public init() {}
+
+    public mutating func record(_ event: Event) {
+        switch event {
+        case .presented: engaged = false
+        case .scanButton, .openedLink, .touchedScanner: engaged = true
+        case .sceneActive(let fromBackground): if fromBackground { engaged = true }
+        }
+    }
+
+    public func allowsGrace(sceneActive: Bool) -> Bool { engaged && sceneActive }
+}

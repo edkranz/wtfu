@@ -67,6 +67,7 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
                     continue
                 }
                 finished = true
+                onScan(hit)  // outline and name field straight away; the captured frame follows (it took up to 1.7 s)
                 Task { @MainActor in
                     let started = ContinuousClock.now
                     hit.frozenFrame = try? await scanner.capturePhoto()

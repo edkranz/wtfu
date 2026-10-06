@@ -41,6 +41,8 @@ struct ScannerView: View {
         }
         .background(Color.white)
         .ignoresSafeArea(edges: .top)
+        // Any touch here means the user is dealing with the alarm, which is what allows scan grace.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in services.router.engage(.touchedScanner) })
         .onAppear(perform: configure)
         .task {
             while !Task.isCancelled {

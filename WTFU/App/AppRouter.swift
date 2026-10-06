@@ -7,17 +7,38 @@ import WTFUCore
 @MainActor
 final class AppRouter {
     private(set) var scanTarget: Occurrence?
+    /// Has the user deliberately started dealing with the ringing alarm? Gates scan grace.
+    private(set) var engagement = WakeEngagement()
     private var window: UIWindow?
 
-    func present(_ active: [Occurrence]) {
+    /// `cause` is what brought us here (Scan button, deep link, user opening the app); nil for internal re-checks.
+    func present(_ active: [Occurrence], cause: WakeEngagement.Event? = nil) {
+        let previous = scanTarget
         scanTarget = WakeTarget.next(current: scanTarget, active: active)
-        if let scanTarget { Diagnostics.log("wake flow → \(scanTarget.alarmID.short)@\(scanTarget.start.formatted(date: .omitted, time: .standard))") }
+        guard let scanTarget else { return }
+        if scanTarget != previous { engagement.record(.presented) }
+        if let cause { engage(cause) }
+        if scanTarget != previous {
+            Diagnostics.log("wake flow → \(scanTarget.alarmID.short)@\(scanTarget.start.formatted(date: .omitted, time: .standard)) engaged=\(engagement.engaged)")
+        }
         show()
+    }
+
+    func engage(_ event: WakeEngagement.Event) {
+        let was = engagement.engaged
+        engagement.record(event)
+        if engagement.engaged && !was { Diagnostics.log("wake flow engaged by \(event)") }
+    }
+
+    /// Grace only while the user is dealing with the alarm and the app is actually on screen.
+    var allowsGrace: Bool {
+        engagement.allowsGrace(sceneActive: UIApplication.shared.applicationState == .active)
     }
 
     func close() {
         Diagnostics.log("wake flow closed")
         scanTarget = nil
+        engagement.record(.presented)
         window?.isHidden = true
         window = nil
     }

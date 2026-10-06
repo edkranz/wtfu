@@ -48,16 +48,16 @@ final class AppServices {
     }
 
     /// App foregrounded, intent ran or deep link opened: resync, then show the scanner if something is ringing.
-    func activate() async {
+    func activate(cause: WakeEngagement.Event? = nil) async {
         await sync.sync()
         Diagnostics.log("activate active=\(activeOccurrences.map { $0.alarmID.short + "@" + $0.start.formatted(date: .omitted, time: .standard) })")
-        router.present(activeOccurrences)
+        router.present(activeOccurrences, cause: cause)
     }
 
     func handle(_ url: URL) async {
         guard url.scheme == "wtfu" else { return }
         Diagnostics.log("open url \(url.absoluteString)")
-        await activate()
+        await activate(cause: .openedLink)
     }
 
     var activeOccurrences: [Occurrence] { sync.lastOutput?.active ?? [] }
@@ -106,6 +106,7 @@ final class AppServices {
     func extendGrace(for occurrence: Occurrence) async {
         var ledger = local.state.grace
         let before = ledger.pausedUntil[occurrence]
+        guard router.allowsGrace else { return }
         let after = ledger.extend(occurrence, now: .now, budget: local.state.settings.graceBudget)
         guard after != before else { return }
         Diagnostics.log("grace hold until \(after?.formatted(date: .omitted, time: .standard) ?? "none") consumed=\(Int(ledger.consumed[occurrence] ?? 0))s")
