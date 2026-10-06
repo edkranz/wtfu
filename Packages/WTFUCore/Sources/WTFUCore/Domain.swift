@@ -87,8 +87,3 @@ public struct Occurrence: Hashable, Codable, Identifiable, Sendable {
 
     public var id: String { "\(alarmID.uuidString)@\(Int(start.timeIntervalSince1970))" }
 }
-
-// Moves to WakeRules.swift in Task 5.
-public enum EscapePhrase {
-    public static let standard = "I am a lazy sack and I accept the consequences"
-}

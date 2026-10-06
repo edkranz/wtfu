@@ -1,0 +1,65 @@
+import Foundation
+
+public enum ScannerMode: String, Codable, Sendable {
+    case camera
+    case nfc
+}
+
+public struct ScannerModes: Equatable, Sendable {
+    public var initial: ScannerMode
+    public var alternative: ScannerMode?
+
+    public init(initial: ScannerMode, alternative: ScannerMode?) {
+        self.initial = initial
+        self.alternative = alternative
+    }
+}
+
+public enum ScannerModePicker {
+    /// nil means no usable scanner: send the user to the escape phrase.
+    public static func pick(for codes: [CodeSpec], lastUsed: ScannerMode?, cameraAvailable: Bool, nfcAvailable: Bool) -> ScannerModes? {
+        let camera = cameraAvailable && codes.contains { !$0.kind.isNFC }
+        let nfc = nfcAvailable && codes.contains { $0.kind.isNFC }
+        switch (camera, nfc) {
+        case (true, true):
+            let initial = lastUsed ?? .camera
+            return ScannerModes(initial: initial, alternative: initial == .camera ? .nfc : .camera)
+        case (true, false): return ScannerModes(initial: .camera, alternative: nil)
+        case (false, true): return ScannerModes(initial: .nfc, alternative: nil)
+        case (false, false): return nil
+        }
+    }
+}
+
+public enum EscapePhrase {
+    public static let standard = "I am a lazy sack and I accept the consequences"
+    public static let minimumLength = 20
+
+    public static func matches(_ typed: String, phrase: String) -> Bool {
+        typed.trimmingCharacters(in: .whitespacesAndNewlines) == phrase.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// How many leading characters of `phrase` the user has typed correctly.
+    public static func progress(_ typed: String, phrase: String) -> Int {
+        zip(typed, phrase).prefix { $0 == $1 }.count
+    }
+
+    public static func isAcceptable(_ phrase: String) -> Bool {
+        phrase.trimmingCharacters(in: .whitespacesAndNewlines).count >= minimumLength
+    }
+}
+
+public enum GuardedAction: Equatable, Sendable {
+    case editAlarm(UUID)
+    case editCodes
+    case editSettings
+    case changeAwayMode
+}
+
+public enum LockPolicy {
+    public static func allows(_ action: GuardedAction, active: [Occurrence]) -> Bool {
+        guard !active.isEmpty else { return true }
+        if case .editAlarm(let id) = action { return !active.contains { $0.alarmID == id } }
+        return false
+    }
+}
