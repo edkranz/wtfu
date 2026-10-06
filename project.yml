@@ -38,6 +38,8 @@ targets:
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Required by App Store validation (ITMS-90474) even though the app is iPhone-only.
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSAlarmKitUsageDescription: WTFU sets alarms that keep ringing until you scan your code.
         NSSupportsLiveActivities: true
         NFCReaderUsageDescription: WTFU reads your tag to stop the alarm, and can write an ID to a blank tag.
@@ -53,6 +55,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.kranz.wtfu
+        # iPhone only (no NFC on iPad). Set per target: XcodeGen's target defaults override the project-level value.
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   WTFULiveActivity:
     type: app-extension
@@ -71,6 +75,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.kranz.wtfu.liveactivity
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
   WTFUUITests:
     type: bundle.ui-testing
