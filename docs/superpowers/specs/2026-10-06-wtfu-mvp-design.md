@@ -63,7 +63,7 @@ A **code library** of named codes, registered once. Kinds and how each one match
 | `nfcWTFU` | UUID written by WTFU to a blank tag | WTFU record UUID equals stored |
 | `barcode` | symbology + payload | both equal exactly (covers QR) |
 
-**Registering an NFC tag** (Core NFC, `NFCTagReaderSession`, polling ISO 14443 / 15693 / 18092):
+**Registering an NFC tag** (Core NFC, `NFCTagReaderSession`, polling ISO 14443 / 15693; FeliCa / ISO 18092 needs per-system-code entitlements and is out of scope):
 1. Read the identifier (MIFARE `identifier`, ISO 15693 `identifier`, FeliCa `currentIDm`). Tap twice: if both reads match, store it as `nfcUID`.
 2. If the identifier changes between taps (randomised):
    - tag has an NDEF message → `nfcNDEF` (read-only; we never write to it)
