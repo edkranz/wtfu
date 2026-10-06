@@ -18,7 +18,8 @@ struct PasteBlockedField: UIViewRepresentable {
         field.font = .systemFont(ofSize: 18, weight: .light)
         field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         field.accessibilityLabel = "Escape phrase"
-        DispatchQueue.main.async { field.becomeFirstResponder() }
+        // After the wake flow's transition, so the keyboard doesn't animate in on top of it.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { field.becomeFirstResponder() }
         return field
     }
 

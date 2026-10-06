@@ -23,9 +23,10 @@ enum Fixtures {
 extension Fixtures {
     static func input(
         now: Date, alarms: [AlarmSpec], settings: AppSettings = AppSettings(), isAway: Bool = false,
-        dismissed: Set<Occurrence> = [], decisions: [Occurrence: Bool] = [:], paused: [Occurrence: Date] = [:]
+        dismissed: Set<Occurrence> = [], decisions: [Occurrence: Bool] = [:], paused: [Occurrence: Date] = [:],
+        started: [Occurrence: TimeInterval] = [:]
     ) -> PlannerInput {
         PlannerInput(now: now, alarms: alarms, settings: settings, isAway: isAway,
-                     dismissed: dismissed, awayDecisions: decisions, pausedUntil: paused)
+                     dismissed: dismissed, awayDecisions: decisions, pausedUntil: paused, startedRemaining: started)
     }
 }

@@ -9,7 +9,7 @@ struct AlarmsView: View {
     @State private var editing: AlarmRecord?
     @State private var creating = false
     @State private var pendingDelete: AlarmRecord?
-    @State private var authorization = AlarmManager.shared.authorizationState
+    @State private var authorization: AlarmManager.AuthorizationState = .authorized  // real value read in .task
     private let services = AppServices.shared
 
     var body: some View {
@@ -17,6 +17,7 @@ struct AlarmsView: View {
             header.hairlineListRow(hairline: false)
             hero.hairlineListRow()
             if authorization != .authorized { permissionRow.hairlineListRow(hairline: false) }
+            if !services.sync.lastErrors.isEmpty { syncWarning.hairlineListRow(hairline: false) }
             ForEach(alarms) { alarm in
                 row(alarm)
                     .hairlineListRow()
@@ -32,7 +33,10 @@ struct AlarmsView: View {
         .deleteConfirmation($pendingDelete, title: { "Delete the \(timeLabel($0)) alarm?" }, onDelete: delete)
         .sheet(item: $editing) { record in AlarmEditorView(record: record) { editing = nil } }
         .sheet(isPresented: $creating) { AlarmEditorView(record: nil) { creating = false } }
-        .task { for await state in AlarmManager.shared.authorizationUpdates { authorization = state } }
+        .task {
+            authorization = AlarmManager.shared.authorizationState
+            for await state in AlarmManager.shared.authorizationUpdates { authorization = state }
+        }
         #if DEBUG
         .onAppear { if let record = ScreenshotMode.editorRecord(services) { editing = record } }
         #endif
@@ -56,7 +60,7 @@ struct AlarmsView: View {
 
     @ViewBuilder private var hero: some View {
         if let next = services.sync.lastOutput?.upcoming.first, let alarm = alarms.first(where: { $0.id == next.alarmID }) {
-            Button { if services.allows(.editAlarm(alarm.id)) { editing = alarm } } label: {
+            Button { if services.allowsNow(.editAlarm(alarm.id)) { editing = alarm } } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     Theme.label(dayLabel(next.start))
                     TimeText(hour: alarm.hour, minute: alarm.minute, size: 128)
@@ -72,6 +76,15 @@ struct AlarmsView: View {
         } else {
             Spacer().frame(height: 64)
         }
+    }
+
+    /// AlarmKit refused some alarms (retrying in the background). Don't let the hero promise an alarm that may not ring.
+    private var syncWarning: some View {
+        Button { services.syncSoon() } label: {
+            HairlineRow(title: "Some alarms didn't schedule", systemImage: "exclamationmark.triangle") { Image(systemName: "arrow.clockwise") }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Try again")
     }
 
     private var permissionRow: some View {
@@ -91,23 +104,33 @@ struct AlarmsView: View {
     private func row(_ alarm: AlarmRecord) -> some View {
         let locked = !services.allows(.editAlarm(alarm.id))
         return HStack {
-            VStack(alignment: .leading, spacing: 6) {
-                TimeText(hour: alarm.hour, minute: alarm.minute, size: 40)
-                if alarm.weekdayValues.isEmpty, let day = alarm.oneOffDay {
-                    Text(day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)).uppercased())
-                        .font(Theme.sans(11, weight: .regular)).tracking(3)
-                } else {
-                    DayLetters(weekdays: alarm.spec.weekdays)
+            Button {
+                guard services.allowsNow(.editAlarm(alarm.id)) else { return }
+                Diagnostics.log("editor open tapped")
+                editing = alarm
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 6) {
+                        TimeText(hour: alarm.hour, minute: alarm.minute, size: 40)
+                        if alarm.weekdayValues.isEmpty, let day = alarm.spec.oneOffDay?.start(in: .current) {
+                            Text(day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)).uppercased())
+                                .font(Theme.sans(11, weight: .regular)).tracking(3)
+                        } else {
+                            DayLetters(weekdays: alarm.spec.weekdays)
+                        }
+                    }
+                    Spacer()
                 }
+                .contentShape(Rectangle())
             }
-            Spacer()
+            .buttonStyle(PressedRowStyle())
+            .disabled(locked)
             Toggle("Enabled", isOn: Binding(get: { alarm.isEnabled }, set: { newValue in
-                Task {
-                    guard await services.guarded(.editAlarm(alarm.id)) else { return }
-                    if newValue { alarm.apply(alarm.spec.enabled(now: .now)) } else { alarm.isEnabled = false }
-                    try? context.save()
-                    services.syncSoon()
-                }
+                // Applied in the same frame: the lock check is an in-memory plan, and AlarmKit catches up in the background.
+                guard services.allowsNow(.editAlarm(alarm.id)) else { return }
+                if newValue { alarm.apply(alarm.spec.enabled(now: .now)) } else { alarm.isEnabled = false }
+                try? context.save()
+                services.syncSoon()
             }))
             .toggleStyle(CapsuleToggleStyle())
             .labelsHidden()
@@ -117,12 +140,6 @@ struct AlarmsView: View {
         .padding(.leading, 24)
         .padding(.trailing, 16)
         .padding(.vertical, 18)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard !locked else { return }
-            Diagnostics.log("editor open tapped")
-            editing = alarm
-        }
         .contextMenu {
             if !locked {
                 Button(role: .destructive) { pendingDelete = alarm } label: { Label("Delete", systemImage: "trash") }
@@ -131,13 +148,11 @@ struct AlarmsView: View {
     }
 
     private func delete(_ alarm: AlarmRecord) {
-        Task {
-            guard await services.guarded(.editAlarm(alarm.id)) else { return }
-            Diagnostics.log("alarm deleted \(alarm.id.short)")
-            context.delete(alarm)
-            try? context.save()
-            services.syncSoon()
-        }
+        guard services.allowsNow(.editAlarm(alarm.id)) else { return }
+        Diagnostics.log("alarm deleted \(alarm.id.short)")
+        context.delete(alarm)
+        try? context.save()
+        services.syncSoon()
     }
 
     private func timeLabel(_ alarm: AlarmRecord) -> String {

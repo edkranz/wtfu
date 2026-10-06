@@ -24,6 +24,11 @@ final class AppRouter {
         show()
     }
 
+    /// Leaving the screen ends any engagement: a later brief system activation must not allow grace.
+    func sceneDidEnterBackground() {
+        engagement.record(.presented)
+    }
+
     func engage(_ event: WakeEngagement.Event) {
         let was = engagement.engaged
         engagement.record(event)

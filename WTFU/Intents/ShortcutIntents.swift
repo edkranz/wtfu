@@ -60,7 +60,7 @@ struct CreateAlarmIntent: AppIntent {
         let weekdays = Set(days.compactMap { Weekday(rawValue: $0.rawValue) })
         let spec = AlarmSpec(hour: hour, minute: minute, weekdays: weekdays,
                              oneOffDay: weekdays.isEmpty ? OccurrenceCalculator.oneOffDay(hour: hour, minute: minute, now: .now) : nil,
-                             label: label)
+                             label: label, activeSince: .now)
         services.container.mainContext.insert(AlarmRecord(spec: spec))
         try? services.container.mainContext.save()
         await services.sync.sync()
@@ -76,8 +76,7 @@ struct SetAlarmEnabledIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let services = AppServices.shared
-        await services.sync.sync()
-        guard services.allows(.editAlarm(alarm.id)) else { throw IntentMessage(localizedStringResource: "That alarm is ringing. Go scan.") }
+        guard services.allowsNow(.editAlarm(alarm.id)) else { throw IntentMessage(localizedStringResource: "That alarm is ringing. Go scan.") }
         let id = alarm.id
         let records = try services.container.mainContext.fetch(FetchDescriptor<AlarmRecord>(predicate: #Predicate { $0.id == id }))
         if let record = records.first {
@@ -94,8 +93,7 @@ struct NextAlarmIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Date> {
-        await AppServices.shared.sync.sync()
-        guard let next = AppServices.shared.sync.lastOutput?.upcoming.first else { throw IntentMessage(localizedStringResource: "No alarms set.") }
+        guard let next = AppServices.shared.sync.currentPlan().upcoming.first else { throw IntentMessage(localizedStringResource: "No alarms set.") }
         return .result(value: next.start)
     }
 }
@@ -107,8 +105,7 @@ struct AwayModeIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let services = AppServices.shared
-        await services.sync.sync()
-        guard services.allows(.changeAwayMode) else { throw IntentMessage(localizedStringResource: "An alarm is ringing. Go scan.") }
+        guard services.allowsNow(.changeAwayMode) else { throw IntentMessage(localizedStringResource: "An alarm is ringing. Go scan.") }
         services.local.update { $0.awayOverride = mode == .on }
         await services.sync.sync()
         return .result()

@@ -1,5 +1,6 @@
 import AlarmKit
 import SwiftUI
+import UIKit
 
 struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -8,6 +9,8 @@ struct RootView: View {
     #else
     @State private var tab: Tab = .alarms
     #endif
+    /// Launch counts as coming from the background.
+    @State private var wasInBackground = true
     private let services = AppServices.shared
 
     enum Tab { case alarms, codes, settings }
@@ -16,12 +19,11 @@ struct RootView: View {
         Group {
             if services.local.state.onboarded {
                 VStack(spacing: 0) {
-                    Group {
-                        switch tab {
-                        case .alarms: AlarmsView()
-                        case .codes: CodesView()
-                        case .settings: SettingsView()
-                        }
+                    // All three stay alive (no List teardown, query re-run or lost scroll position on each tab tap).
+                    ZStack {
+                        page(.alarms) { AlarmsView() }
+                        page(.codes) { CodesView() }
+                        page(.settings) { SettingsView() }
                     }
                     .frame(maxHeight: .infinity)
                     tabBar
@@ -32,15 +34,31 @@ struct RootView: View {
         }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
-        .onChange(of: scenePhase, initial: true) { old, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
             Diagnostics.log("scene \(phase)")
-            // Coming from the background (or a fresh launch) means the user opened the app. inactive → active is
-            // just an alert or system sheet passing over it — e.g. the alarm itself firing — and must not count.
-            if phase == .active {
-                Task { await services.activate(cause: .sceneActive(fromBackground: old == .background || old == phase)) }
+            switch phase {
+            case .background:
+                wasInBackground = true
+                services.router.sceneDidEnterBackground()
+                SyncEngine.submitRefresh()
+            case .active:
+                // The user opened the app: it was in the background and the phone is unlocked. An alarm firing makes
+                // iOS briefly activate the app too — while it's open (no background) or with the phone locked.
+                let opened = wasInBackground && UIApplication.shared.isProtectedDataAvailable
+                wasInBackground = false
+                Task { await services.activate(cause: .sceneActive(fromBackground: opened)) }
+            default:
+                break
             }
         }
         .onOpenURL { url in Task { await services.handle(url) } }
+    }
+
+    private func page<Content: View>(_ value: Tab, @ViewBuilder content: () -> Content) -> some View {
+        content()
+            .opacity(tab == value ? 1 : 0)
+            .allowsHitTesting(tab == value)
+            .accessibilityHidden(tab != value)
     }
 
     private var tabBar: some View {

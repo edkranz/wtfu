@@ -9,14 +9,27 @@ final class AppServices {
     static let shared = AppServices()
 
     let container: ModelContainer
+    /// The store couldn't be opened (e.g. a migration failure). Never sync from an empty stand-in store: that would
+    /// cancel every scheduled alarm. Alarms already handed to iOS keep ringing.
+    let storeUnavailable: Bool
     let local = LocalStore()
     let router = AppRouter()
     let home = HomeMonitor()
     private(set) lazy var sync = SyncEngine(services: self)
     private var observers: [NSObjectProtocol] = []
+    /// Occurrences whose dismissal is being recorded, so a repeated scan can't record them twice.
+    private var dismissing: Set<Occurrence> = []
 
     private init() {
-        container = try! ModelContainer(for: AlarmRecord.self, CodeRecord.self, WakeEventRecord.self)
+        let schema: [any PersistentModel.Type] = [AlarmRecord.self, CodeRecord.self, WakeEventRecord.self]
+        do {
+            container = try ModelContainer(for: Schema(schema))
+            storeUnavailable = false
+        } catch {
+            Diagnostics.log("store unavailable: \(error)")
+            container = try! ModelContainer(for: Schema(schema), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            storeUnavailable = true
+        }
     }
 
     /// Called once from the App initialiser.
@@ -32,26 +45,32 @@ final class AppServices {
         if ProcessInfo.processInfo.arguments.contains("-seedDemo") { seedDemo() }
         #endif
         home.start(services: self)
+        sync.primeFromPlan()
         Task {
-            for await _ in AlarmManager.shared.authorizationUpdates.dropFirst() { await sync.sync() }  // changes only; launch syncs anyway
+            // Coalesced with the launch sync, so the initial value costs nothing extra.
+            for await _ in AlarmManager.shared.authorizationUpdates { await sync.sync() }
         }
-        Task {
-            var last: [UUID: String] = [:]
+        // Trace AlarmKit state changes off the main thread, comparing enum values (no string formatting per alarm).
+        Task.detached(priority: .utility) {
+            var last: [UUID: Alarm.State] = [:]
             for await alarms in AlarmManager.shared.alarmUpdates {
-                let now = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, "\($0.state)") })
-                for (id, state) in now where last[id] != state && state != "scheduled" { Diagnostics.log("alarmkit \(id.short) → \(state)") }
-                let gone = Set(last.keys).subtracting(now.keys).filter { last[$0] != "scheduled" }
-                for id in gone { Diagnostics.log("alarmkit \(id.short) → gone (was \(last[id] ?? "?"))") }
+                var now: [UUID: Alarm.State] = [:]
+                for alarm in alarms { now[alarm.id] = alarm.state }
+                for (id, state) in now where state != .scheduled && last[id] != state { Diagnostics.log("alarmkit \(id.short) → \(state)") }
+                for (id, state) in last where now[id] == nil && state != .scheduled { Diagnostics.log("alarmkit \(id.short) → gone (was \(state))") }
                 last = now
             }
         }
     }
 
-    /// App foregrounded, intent ran or deep link opened: resync, then show the scanner if something is ringing.
+    /// App foregrounded, intent ran or deep link opened: show the scanner straight away if something is ringing
+    /// (from an in-memory plan), then sync with AlarmKit and re-check.
     func activate(cause: WakeEngagement.Event? = nil) async {
+        let ringing = sync.currentActive()
+        router.present(ringing, cause: cause)
         await sync.sync()
         Diagnostics.log("activate active=\(activeOccurrences.map { $0.alarmID.short + "@" + $0.start.formatted(date: .omitted, time: .standard) })")
-        router.present(activeOccurrences, cause: cause)
+        router.present(activeOccurrences)
     }
 
     func handle(_ url: URL) async {
@@ -62,12 +81,15 @@ final class AppServices {
 
     var activeOccurrences: [Occurrence] { sync.lastOutput?.active ?? [] }
 
+    /// For display (dimming rows): based on the last sync.
     func allows(_ action: GuardedAction) -> Bool { LockPolicy.allows(action, active: activeOccurrences) }
 
-    /// Checks the lock against what is ringing now (fresh in-memory plan), not when the screen was opened.
-    func guarded(_ action: GuardedAction) async -> Bool {
+    /// For changes: checks against what is ringing right now (in-memory plan, microseconds).
+    func allowsNow(_ action: GuardedAction) -> Bool {
         LockPolicy.allows(action, active: sync.currentActive())
     }
+
+    func guarded(_ action: GuardedAction) async -> Bool { allowsNow(action) }
 
     /// Re-plans and applies changes in the background; the UI never waits for AlarmKit.
     func syncSoon() {
@@ -84,6 +106,9 @@ final class AppServices {
 
     /// Records the wake-up for every active occurrence that `code` (or the escape phrase) stops, then resyncs.
     func dismiss(occurrence: Occurrence, method: WakeMethod, code: CodeSpec?) async {
+        guard !dismissing.contains(occurrence) else { return }
+        dismissing.insert(occurrence)
+        defer { dismissing.remove(occurrence) }
         let now = Date.now
         let alarms = alarms()
         var targets = [occurrence]
@@ -103,22 +128,27 @@ final class AppServices {
         Diagnostics.log("dismiss \(targets.count) occurrence(s) by \(method.rawValue) \(code?.name ?? "")")
         try? container.mainContext.save()
         if let code { local.update { $0.lastScannerMode = code.kind.isNFC ? .nfc : .camera } }
-        await sync.sync()
+        // The dismissal is recorded; cancelling the rest of the chain happens in the background (the UI moves on now).
+        syncSoon()
     }
 
     /// Scanner is visible: hold the chain back for another step, within the per-occurrence budget.
     func extendGrace(for occurrence: Occurrence) async {
+        let now = Date.now
+        let budget = local.state.settings.graceBudget
+        // Nothing to do once the budget is spent: no write, no sync (this used to churn every 10 s for the whole chain).
+        guard router.allowsGrace, local.state.grace.didChange(occurrence, at: now, budget: budget) else { return }
         var ledger = local.state.grace
-        let before = ledger.pausedUntil[occurrence]
-        guard router.allowsGrace else { return }
-        let after = ledger.extend(occurrence, now: .now, budget: local.state.settings.graceBudget)
-        guard after != before else { return }
+        let after = ledger.extend(occurrence, now: now, budget: budget)
         Diagnostics.log("grace hold until \(after?.formatted(date: .omitted, time: .standard) ?? "none") consumed=\(Int(ledger.consumed[occurrence] ?? 0))s")
         local.update { $0.grace = ledger }
         await sync.sync()
     }
 
-    static func backgroundSync() async { await shared.sync.sync() }
+    static func backgroundSync() async {
+        SyncEngine.submitRefresh()  // requests are one-shot: queue the next before doing this one
+        await shared.sync.sync()
+    }
 
     #if DEBUG
     /// Simulator-only demo data (launch argument -seedDemo) so lists can be checked without a camera or NFC.

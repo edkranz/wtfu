@@ -15,6 +15,8 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
     /// running until the view goes away — stopping a capture session blocks the main thread and stalled the keyboard
     /// (FigCaptureSource err -17281).
     var stopsOnFirstScan = false
+    /// The camera can't be used (permission denied, in use, restricted).
+    var onUnavailable: (() -> Void)?
     var onScan: (BarcodeHit) -> Void
 
     static var isAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
@@ -32,10 +34,14 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
         context.coordinator.onScan = onScan
         // Only (re)start while still looking — after a read the camera is stopped on purpose and SwiftUI
         // updates (e.g. the frozen frame appearing) must not start it again.
-        if !scanner.isScanning, !context.coordinator.isFinished { try? scanner.startScanning() }
+        context.coordinator.onUnavailable = onUnavailable
+        if !scanner.isScanning, !context.coordinator.isFinished {
+            do { try scanner.startScanning() } catch { DispatchQueue.main.async { onUnavailable?() } }
+        }
     }
 
     static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
+        coordinator.captureTask?.cancel()  // a late frame from this scanner must not land on its replacement
         if scanner.isScanning { scanner.stopScanning() }
     }
 
@@ -44,6 +50,8 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         var onScan: (BarcodeHit) -> Void
+        var onUnavailable: (() -> Void)?
+        var captureTask: Task<Void, Never>?
         private let stopsOnFirstScan: Bool
         private var finished = false
         var isFinished: Bool { finished }
@@ -52,6 +60,17 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
         init(stopsOnFirstScan: Bool, onScan: @escaping (BarcodeHit) -> Void) {
             self.stopsOnFirstScan = stopsOnFirstScan
             self.onScan = onScan
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+            Diagnostics.log("barcode scanner unavailable: \(error)")
+            onUnavailable?()
+        }
+
+        private static func thumbnailSize(for image: UIImage?) -> CGSize {
+            guard let image, image.size.width > 0 else { return CGSize(width: 1200, height: 1600) }
+            let scale = 1200 / max(image.size.width, image.size.height)
+            return CGSize(width: image.size.width * min(scale, 1), height: image.size.height * min(scale, 1))
         }
 
         func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
@@ -68,9 +87,12 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
                 }
                 finished = true
                 onScan(hit)  // outline and name field straight away; the captured frame follows (it took up to 1.7 s)
-                Task { @MainActor in
+                captureTask = Task { @MainActor in
                     let started = ContinuousClock.now
-                    hit.frozenFrame = try? await scanner.capturePhoto()
+                    let photo = try? await scanner.capturePhoto()
+                    // Full-resolution (~12 MP) photos were decoded on the main thread; shrink off it first.
+                    hit.frozenFrame = await photo?.byPreparingThumbnail(ofSize: Self.thumbnailSize(for: photo))
+                    guard !Task.isCancelled else { return }
                     // Stop the camera once, now, before the keyboard comes up: a running camera plus live
                     // recognition starved typing, and stopping it twice (here and on dismantle) hit Fig err -17281.
                     if scanner.isScanning { scanner.stopScanning() }
