@@ -27,6 +27,12 @@ struct PasteBlockedField: UIViewRepresentable {
         if field.text != text { field.text = text }
     }
 
+    /// Takes the offered width. Left to its intrinsic size, the field grew with the text and a long phrase pushed
+    /// the whole screen sideways.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: NoPasteTextField, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? uiView.intrinsicContentSize.width, height: uiView.intrinsicContentSize.height)
+    }
+
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
 
     final class Coordinator: NSObject {
