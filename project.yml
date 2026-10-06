@@ -10,7 +10,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 packages:
   WTFUCore:
@@ -38,13 +38,12 @@ targets:
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSAlarmKitUsageDescription: WTFU sets alarms that keep ringing until you scan your code.
         NSSupportsLiveActivities: true
-        NFCReaderUsageDescription: WTFU reads your tag to stop the alarm.
-        NSCameraUsageDescription: WTFU scans your barcode or QR code to stop the alarm.
-        NSLocationWhenInUseUsageDescription: WTFU only rings when you're home.
-        NSLocationAlwaysAndWhenInUseUsageDescription: WTFU checks whether you're home so it can skip alarms when you're away.
+        NFCReaderUsageDescription: WTFU reads your tag to stop the alarm, and can write an ID to a blank tag.
+        NSCameraUsageDescription: WTFU scans a barcode or QR code to save it, then to stop the alarm.
+        NSLocationWhenInUseUsageDescription: WTFU saves where you are as home, to skip alarms when you're away. It never leaves this iPhone.
+        NSLocationAlwaysAndWhenInUseUsageDescription: WTFU checks if you're home, even when closed, so it can skip alarms when you're away. Location stays on this iPhone.
         BGTaskSchedulerPermittedIdentifiers: [au.kranz.wtfu.sync]
         UIBackgroundModes: [fetch]
         ITSAppUsesNonExemptEncryption: false
@@ -65,6 +64,8 @@ targets:
       path: WTFULiveActivity/Info.plist
       properties:
         CFBundleDisplayName: WTFU
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

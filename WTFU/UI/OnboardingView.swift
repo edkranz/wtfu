@@ -17,10 +17,16 @@ struct OnboardingView: View {
             Spacer()
             if authorization != .authorized {
                 step("Allow alarms", systemImage: "alarm") {
-                    Task { authorization = (try? await AlarmManager.shared.requestAuthorization()) ?? authorization }
+                    Task {
+                        authorization = (try? await AlarmManager.shared.requestAuthorization()) ?? authorization
+                        // Once denied, iOS won't ask again: the switch is in Settings.
+                        if authorization == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
+                            await UIApplication.shared.open(url)
+                        }
+                    }
                 }
             } else if codes.isEmpty {
-                step("Add a tag", systemImage: "wave.3.right") { registering = .nfc }
+                if NFCReader.isAvailable { step("Add a tag", systemImage: "wave.3.right") { registering = .nfc } }
                 step("Add a barcode", systemImage: "barcode") { registering = .barcode }
             } else {
                 step("Set an alarm", systemImage: "plus") { creatingAlarm = true }

@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftData
 import SwiftUI
 import WTFUCore
@@ -28,10 +29,11 @@ struct RegisterBarcodeView: View {
                     .id(scannerID)
                 } else {
                     Color(white: 0.11)
+                    noCamera
                 }
                 if let hit {
                     frozen(hit)
-                } else {
+                } else if BarcodeScannerView.isAvailable {
                     ViewfinderOverlay(width: 260, height: 170)
                 }
             }
@@ -50,6 +52,24 @@ struct RegisterBarcodeView: View {
         }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
+    }
+
+    /// Camera denied (or none): the scanner can't run, so point at the switch in Settings.
+    private var noCamera: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "camera").font(.system(size: 44, weight: .ultraLight))
+            if AVCaptureDevice.authorizationStatus(for: .video) == .denied {
+                Button("Allow camera") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .font(Theme.sans(17, weight: .regular))
+                .padding(.horizontal, 24)
+                .frame(minHeight: 48)
+                .overlay(Capsule().stroke(Theme.ink, lineWidth: 1))
+            } else {
+                Text("No camera").font(Theme.serif(22, italic: true)).foregroundStyle(Theme.muted)
+            }
+        }
     }
 
     /// The frame the code was read from, held still, with the code outlined.

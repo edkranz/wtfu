@@ -40,7 +40,9 @@ struct CodesView: View {
             }
             if !locked {
                 Menu {
-                    Button { registering = .nfc } label: { Label("Tag", systemImage: "wave.3.right") }
+                    if NFCReader.isAvailable {
+                        Button { registering = .nfc } label: { Label("Tag", systemImage: "wave.3.right") }
+                    }
                     Button { registering = .barcode } label: { Label("Barcode or QR", systemImage: "barcode") }
                 } label: {
                     Image(systemName: "plus")
