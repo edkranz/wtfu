@@ -1,0 +1,576 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		34053213B8F8438A967077DC /* WTFULiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */; };
+		4637A94F20CEE572A5784E2C /* WTFULiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 874C492D1294647BA9B20C58 /* WTFULiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		48DE83E5051F5915C1409A10 /* WTFUApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7DCC6D91FD84D9319459FB /* WTFUApp.swift */; };
+		70DE439ADB5A77A4505CC4FD /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
+		98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
+		C6B8DC213408D5254DE02B0B /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B4730357406C1646CC2163 /* LaunchTests.swift */; };
+		FB963E5DD9CF9F1A2C514358 /* WTFUCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9F45575B7CD6AA906C597256 /* WTFUCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5C0AA84186CFBFA5CE116938 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3D91037C4299697CD05D47FE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4F31FA96D3DE00248B5DFA4F;
+			remoteInfo = WTFULiveActivity;
+		};
+		8E30C54A499059888A520AA1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3D91037C4299697CD05D47FE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EC54CED292AABCFAB1D1ABD8;
+			remoteInfo = WTFU;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D01057B535D1EDEB71E9F0C9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4637A94F20CEE572A5784E2C /* WTFULiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFULiveActivity.swift; sourceTree = "<group>"; };
+		19754D768117597F8F719134 /* WTFUCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WTFUCore; path = Packages/WTFUCore; sourceTree = SOURCE_ROOT; };
+		3DD8211BCA40696F327F114A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		42B4730357406C1646CC2163 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
+		75D86C3A6C958AFCCC0F9B17 /* WTFU.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WTFU.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		81D9F134EE216E4946BA16AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		874C492D1294647BA9B20C58 /* WTFULiveActivity.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WTFULiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A7DCC6D91FD84D9319459FB /* WTFUApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUApp.swift; sourceTree = "<group>"; };
+		ABE669D0D239F7C86284F642 /* WTFU.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WTFU.entitlements; sourceTree = "<group>"; };
+		AE49A5D3C20455673D63D931 /* WTFUUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WTFUUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUAlarmMetadata.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8F26993BF365D3CEFF8DEDA5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB963E5DD9CF9F1A2C514358 /* WTFUCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		23DF6A82032D105AA5560B9F = {
+			isa = PBXGroup;
+			children = (
+				C87C163CBBCD28BF9F4565FA /* Packages */,
+				A288C079BA38A65709D9399A /* Shared */,
+				9141F8EC95F07AADB934B7FB /* WTFU */,
+				83A42D1BCE18DC21F8B99BDB /* WTFULiveActivity */,
+				30DB69A99B9299EBED33B7A4 /* WTFUUITests */,
+				CF31197DFC212F9191F0DE45 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		30DB69A99B9299EBED33B7A4 /* WTFUUITests */ = {
+			isa = PBXGroup;
+			children = (
+				42B4730357406C1646CC2163 /* LaunchTests.swift */,
+			);
+			path = WTFUUITests;
+			sourceTree = "<group>";
+		};
+		83A42D1BCE18DC21F8B99BDB /* WTFULiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				3DD8211BCA40696F327F114A /* Info.plist */,
+				016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */,
+			);
+			path = WTFULiveActivity;
+			sourceTree = "<group>";
+		};
+		9141F8EC95F07AADB934B7FB /* WTFU */ = {
+			isa = PBXGroup;
+			children = (
+				81D9F134EE216E4946BA16AB /* Info.plist */,
+				ABE669D0D239F7C86284F642 /* WTFU.entitlements */,
+				8A7DCC6D91FD84D9319459FB /* WTFUApp.swift */,
+			);
+			path = WTFU;
+			sourceTree = "<group>";
+		};
+		A288C079BA38A65709D9399A /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		C87C163CBBCD28BF9F4565FA /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				19754D768117597F8F719134 /* WTFUCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		CF31197DFC212F9191F0DE45 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				75D86C3A6C958AFCCC0F9B17 /* WTFU.app */,
+				874C492D1294647BA9B20C58 /* WTFULiveActivity.appex */,
+				AE49A5D3C20455673D63D931 /* WTFUUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0CB5EA56D0D081BA06364704 /* WTFUUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AF36E7102206A88776CC68C3 /* Build configuration list for PBXNativeTarget "WTFUUITests" */;
+			buildPhases = (
+				C3C2C5B7CA5DF9AB20BBA02A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3C69B82268CDD8F6066B1DD4 /* PBXTargetDependency */,
+			);
+			name = WTFUUITests;
+			packageProductDependencies = (
+			);
+			productName = WTFUUITests;
+			productReference = AE49A5D3C20455673D63D931 /* WTFUUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		4F31FA96D3DE00248B5DFA4F /* WTFULiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00A94EA6076537457719A8C9 /* Build configuration list for PBXNativeTarget "WTFULiveActivity" */;
+			buildPhases = (
+				3CAC0C1D4DDB87356DE72FB1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WTFULiveActivity;
+			packageProductDependencies = (
+			);
+			productName = WTFULiveActivity;
+			productReference = 874C492D1294647BA9B20C58 /* WTFULiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		EC54CED292AABCFAB1D1ABD8 /* WTFU */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F21EA985E70492BF931706DD /* Build configuration list for PBXNativeTarget "WTFU" */;
+			buildPhases = (
+				6A2D886771C369531BC5520E /* Sources */,
+				8F26993BF365D3CEFF8DEDA5 /* Frameworks */,
+				D01057B535D1EDEB71E9F0C9 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				83B0BE0741A5CBABFCA8F4BF /* PBXTargetDependency */,
+			);
+			name = WTFU;
+			packageProductDependencies = (
+				9F45575B7CD6AA906C597256 /* WTFUCore */,
+			);
+			productName = WTFU;
+			productReference = 75D86C3A6C958AFCCC0F9B17 /* WTFU.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3D91037C4299697CD05D47FE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					0CB5EA56D0D081BA06364704 = {
+						DevelopmentTeam = G7M3U84J7A;
+						ProvisioningStyle = Automatic;
+						TestTargetID = EC54CED292AABCFAB1D1ABD8;
+					};
+					4F31FA96D3DE00248B5DFA4F = {
+						DevelopmentTeam = G7M3U84J7A;
+						ProvisioningStyle = Automatic;
+					};
+					EC54CED292AABCFAB1D1ABD8 = {
+						DevelopmentTeam = G7M3U84J7A;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 70899966AE647705A37C0283 /* Build configuration list for PBXProject "WTFU" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 23DF6A82032D105AA5560B9F;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2C9548E5A4BF4685BF198436 /* XCLocalSwiftPackageReference "Packages/WTFUCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CF31197DFC212F9191F0DE45 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EC54CED292AABCFAB1D1ABD8 /* WTFU */,
+				4F31FA96D3DE00248B5DFA4F /* WTFULiveActivity */,
+				0CB5EA56D0D081BA06364704 /* WTFUUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3CAC0C1D4DDB87356DE72FB1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70DE439ADB5A77A4505CC4FD /* WTFUAlarmMetadata.swift in Sources */,
+				34053213B8F8438A967077DC /* WTFULiveActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6A2D886771C369531BC5520E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */,
+				48DE83E5051F5915C1409A10 /* WTFUApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C3C2C5B7CA5DF9AB20BBA02A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C6B8DC213408D5254DE02B0B /* LaunchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3C69B82268CDD8F6066B1DD4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EC54CED292AABCFAB1D1ABD8 /* WTFU */;
+			targetProxy = 8E30C54A499059888A520AA1 /* PBXContainerItemProxy */;
+		};
+		83B0BE0741A5CBABFCA8F4BF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4F31FA96D3DE00248B5DFA4F /* WTFULiveActivity */;
+			targetProxy = 5C0AA84186CFBFA5CE116938 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2F5DA9426E3E35AA16489EC5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = G7M3U84J7A;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		38A1C38FB57D063C540C054C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.wtfu.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WTFU;
+			};
+			name = Debug;
+		};
+		687088068B3746D63383454D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.wtfu.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WTFU;
+			};
+			name = Release;
+		};
+		BEF37D12A7F5D0BDE6281721 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = WTFU/WTFU.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = WTFU/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.wtfu;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DAFCF8414A0F537A1A219BBC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = G7M3U84J7A;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		EE0886C79311AF6857EE50CF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WTFULiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.wtfu.liveactivity;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F37BF2171B507F93D419E235 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WTFULiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.wtfu.liveactivity;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FD9849075B0D6FC40AF3B7D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = WTFU/WTFU.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = WTFU/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.kranz.wtfu;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00A94EA6076537457719A8C9 /* Build configuration list for PBXNativeTarget "WTFULiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE0886C79311AF6857EE50CF /* Debug */,
+				F37BF2171B507F93D419E235 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		70899966AE647705A37C0283 /* Build configuration list for PBXProject "WTFU" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2F5DA9426E3E35AA16489EC5 /* Debug */,
+				DAFCF8414A0F537A1A219BBC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AF36E7102206A88776CC68C3 /* Build configuration list for PBXNativeTarget "WTFUUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				38A1C38FB57D063C540C054C /* Debug */,
+				687088068B3746D63383454D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F21EA985E70492BF931706DD /* Build configuration list for PBXNativeTarget "WTFU" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD9849075B0D6FC40AF3B7D8 /* Debug */,
+				BEF37D12A7F5D0BDE6281721 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2C9548E5A4BF4685BF198436 /* XCLocalSwiftPackageReference "Packages/WTFUCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WTFUCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9F45575B7CD6AA906C597256 /* WTFUCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WTFUCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3D91037C4299697CD05D47FE /* Project object */;
+}
