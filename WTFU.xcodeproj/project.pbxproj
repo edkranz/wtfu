@@ -15,7 +15,9 @@
 		48DE83E5051F5915C1409A10 /* WTFUApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7DCC6D91FD84D9319459FB /* WTFUApp.swift */; };
 		4B8BA5CB112A45E08547E147 /* AlarmKitScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */; };
 		5AFA19D8EF66D58037F8992B /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177EF6BD9EB8A12DEC302494 /* Records.swift */; };
+		65F00893F4E1F5130A5A4423 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1F7DC1B310852C8BABFC23 /* Theme.swift */; };
 		70DE439ADB5A77A4505CC4FD /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
+		7BF018BF307F8E5FFB20E1DB /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE25FF4EB5245FDF43ED247 /* Components.swift */; };
 		98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */; };
 		C6B8DC213408D5254DE02B0B /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B4730357406C1646CC2163 /* LaunchTests.swift */; };
 		F5999CF55DDA198B08CBC5BC /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58334C42F3C9201D0A36B56 /* AppRouter.swift */; };
@@ -58,6 +60,7 @@
 		016FFD1CDA991B1B78D4816B /* WTFULiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFULiveActivity.swift; sourceTree = "<group>"; };
 		177EF6BD9EB8A12DEC302494 /* Records.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Records.swift; sourceTree = "<group>"; };
 		19754D768117597F8F719134 /* WTFUCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WTFUCore; path = Packages/WTFUCore; sourceTree = SOURCE_ROOT; };
+		1F1F7DC1B310852C8BABFC23 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		3DD8211BCA40696F327F114A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		42B4730357406C1646CC2163 /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
 		75D86C3A6C958AFCCC0F9B17 /* WTFU.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WTFU.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -73,6 +76,7 @@
 		BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmKitScheduler.swift; sourceTree = "<group>"; };
 		C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUAlarmMetadata.swift; sourceTree = "<group>"; };
 		D58334C42F3C9201D0A36B56 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
+		FAE25FF4EB5245FDF43ED247 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,6 +139,15 @@
 			path = Persistence;
 			sourceTree = "<group>";
 		};
+		7C5A57D5AD36188FE05BA2FD /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				FAE25FF4EB5245FDF43ED247 /* Components.swift */,
+				1F1F7DC1B310852C8BABFC23 /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
 		83A42D1BCE18DC21F8B99BDB /* WTFULiveActivity */ = {
 			isa = PBXGroup;
 			children = (
@@ -153,6 +166,7 @@
 				3AEFA4BACB8A915A58B92AF2 /* AlarmKit */,
 				05A0A787558B6142026AC14D /* App */,
 				4DAC95728C19C04C704B899D /* Persistence */,
+				7C5A57D5AD36188FE05BA2FD /* UI */,
 			);
 			path = WTFU;
 			sourceTree = "<group>";
@@ -308,9 +322,11 @@
 				4B8BA5CB112A45E08547E147 /* AlarmKitScheduler.swift in Sources */,
 				F5999CF55DDA198B08CBC5BC /* AppRouter.swift in Sources */,
 				12431815C7770A686EAD376B /* AppServices.swift in Sources */,
+				7BF018BF307F8E5FFB20E1DB /* Components.swift in Sources */,
 				0F915BC53305ECAD5891DE37 /* LocalStore.swift in Sources */,
 				5AFA19D8EF66D58037F8992B /* Records.swift in Sources */,
 				3048FEA0EBD01D2263E0B3E9 /* SyncEngine.swift in Sources */,
+				65F00893F4E1F5130A5A4423 /* Theme.swift in Sources */,
 				98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */,
 				48DE83E5051F5915C1409A10 /* WTFUApp.swift in Sources */,
 			);
