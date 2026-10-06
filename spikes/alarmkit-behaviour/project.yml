@@ -1,0 +1,47 @@
+name: AlarmSpike
+options:
+  bundleIdPrefix: au.kranz.wtfu
+  deploymentTarget:
+    iOS: "26.1"
+settings:
+  base:
+    DEVELOPMENT_TEAM: G7M3U84J7A
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.1"
+targets:
+  AlarmSpike:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: WTFU Spike
+        UILaunchScreen: {}
+        NSAlarmKitUsageDescription: WTFU Spike schedules test alarms to check how AlarmKit behaves.
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [wtfuspike]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.kranz.wtfu.spike
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: AlarmSpikeWidget
+  AlarmSpikeWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: WTFU Spike Widget
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.kranz.wtfu.spike.widget
+        GENERATE_INFOPLIST_FILE: YES
