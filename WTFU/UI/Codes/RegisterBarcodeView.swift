@@ -13,18 +13,22 @@ struct RegisterBarcodeView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
-                if scanned == nil && BarcodeScannerView.isAvailable {
+                if BarcodeScannerView.isAvailable {
+                    // Stays mounted after the read so the camera isn't torn down while the keyboard comes up.
                     BarcodeScannerView(stopsOnFirstScan: true) { symbology, payload in
+                        Diagnostics.log("register barcode: read \(symbology) (\(payload.count) chars)")
                         scanned = (symbology, payload)
                         nameFocused = true
                     }
                 } else {
                     Color(white: 0.11)
-                    if let scanned {
-                        CodeIcon(kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))
-                            .scaleEffect(2.5)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
+                }
+                if let scanned {
+                    Color.black.opacity(0.75)
+                    CodeIcon(kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))
+                        .scaleEffect(2.5)
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 Button(action: onDone) { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Cancel").padding(12)
             }
@@ -44,8 +48,11 @@ struct RegisterBarcodeView: View {
 
     private func save() {
         guard let scanned else { return }
+        Diagnostics.log("register barcode: save tapped")
         Task {
-            if await AppServices.shared.guarded(.editCodes) {
+            let allowed = await AppServices.shared.guarded(.editCodes)
+            Diagnostics.log("register barcode: \(allowed ? "saved" : "blocked by lock")")
+            if allowed {
                 context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))))
                 try? context.save()
             }

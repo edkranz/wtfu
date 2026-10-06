@@ -7,6 +7,7 @@ struct CodesView: View {
     @Environment(\.modelContext) private var context
     @State private var registering: OnboardingView.RegisterKind?
     @State private var renaming: CodeRecord?
+    @State private var pendingDelete: CodeRecord?
     @State private var newName = ""
     private let services = AppServices.shared
 
@@ -15,10 +16,10 @@ struct CodesView: View {
         List {
             Text("Codes")
                 .font(Theme.serif(64))
+                .padding(.horizontal, 24)
                 .padding(.top, 72)
                 .padding(.bottom, 28)
-                .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 24))
-                .listRowSeparator(.hidden)
+                .hairlineListRow()
             ForEach(codes) { code in
                 HStack(spacing: 18) {
                     if let spec = code.spec { CodeIcon(kind: spec.kind) }
@@ -26,15 +27,14 @@ struct CodesView: View {
                     Spacer()
                 }
                 .frame(minHeight: 76)
-                .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 24))
-                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                .padding(.horizontal, 24)
+                .contentShape(Rectangle())
+                .hairlineListRow()
+                .swipeToDelete(enabled: !locked) { pendingDelete = code }
+                .contextMenu {
                     if !locked {
-                        Button("Delete", role: .destructive) { delete(code) }
-                        Button("Rename") {
-                            newName = code.name
-                            renaming = code
-                        }
-                        .tint(Theme.disabled)
+                        Button { newName = code.name; renaming = code } label: { Label("Rename", systemImage: "pencil") }
+                        Button(role: .destructive) { pendingDelete = code } label: { Label("Delete", systemImage: "trash") }
                     }
                 }
             }
@@ -48,16 +48,16 @@ struct CodesView: View {
                         .frame(width: 56, height: 56)
                         .overlay(Circle().stroke(Theme.ink, lineWidth: 1))
                 }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
                 .accessibilityLabel("Add code")
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
-                .listRowSeparator(.hidden)
+                .hairlineListRow(hairline: false)
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .listRowSeparatorTint(Theme.hairline)
-        .environment(\.defaultMinListRowHeight, 0)
+        .hairlineList()
+        .deleteConfirmation($pendingDelete, title: { "Delete “\($0.name)”?" }, onDelete: delete)
         .sheet(item: $registering) { kind in
             switch kind {
             case .nfc: RegisterNFCView { registering = nil }
@@ -82,6 +82,7 @@ struct CodesView: View {
     private func delete(_ code: CodeRecord) {
         Task {
             guard await services.guarded(.editCodes) else { return }
+            Diagnostics.log("code deleted \(code.name)")
             context.delete(code)
             try? context.save()
         }

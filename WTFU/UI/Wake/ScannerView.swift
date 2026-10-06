@@ -123,7 +123,9 @@ struct ScannerView: View {
     }
 
     private func evaluate(_ result: ScanResult) {
-        guard let code = CodeMatcher.match(result, in: accepted) else {
+        let match = CodeMatcher.match(result, in: accepted)
+        Diagnostics.log("scanner read → \(match?.name ?? "no match (\(accepted.count) accepted)")")
+        guard let code = match else {
             withAnimation { wrong = true }
             Task {
                 try? await Task.sleep(for: .seconds(2))

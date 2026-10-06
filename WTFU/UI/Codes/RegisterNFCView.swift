@@ -67,7 +67,12 @@ struct RegisterNFCView: View {
 
     private func tap() {
         Task {
-            guard let read = try? await reader.read(prompt: "Hold your iPhone near the tag") else { return }
+            let read: NFCRead
+            do { read = try await reader.read(prompt: "Hold your iPhone near the tag") } catch {
+                Diagnostics.log("register tag: read failed \(error)")
+                return
+            }
+            Diagnostics.log("register tag: read id=\(read.identifier ?? "-") ndef=\(read.ndefHash != nil) wtfu=\(read.wtfuID != nil) blank=\(read.isBlankWritable)")
             failed = false
             guard let first else { self.first = read; return }
             switch NFCRegistration.decide(first: first, second: read) {

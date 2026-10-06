@@ -8,22 +8,28 @@ struct AlarmsView: View {
     @Environment(\.modelContext) private var context
     @State private var editing: AlarmRecord?
     @State private var creating = false
+    @State private var pendingDelete: AlarmRecord?
     @State private var authorization = AlarmManager.shared.authorizationState
     private let services = AppServices.shared
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                hero
-                if authorization != .authorized { permissionRow }
-                Hairline()
-                ForEach(alarms) { row($0) }
-                CircleIconButton(systemName: "plus", label: "New alarm") { creating = true }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 40)
+        List {
+            header.hairlineListRow(hairline: false)
+            hero.hairlineListRow()
+            if authorization != .authorized { permissionRow.hairlineListRow(hairline: false) }
+            ForEach(alarms) { alarm in
+                row(alarm)
+                    .hairlineListRow()
+                    .swipeToDelete(enabled: services.allows(.editAlarm(alarm.id))) { pendingDelete = alarm }
             }
+            CircleIconButton(systemName: "plus", label: "New alarm") { creating = true }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 40)
+                .hairlineListRow(hairline: false)
         }
+        .hairlineList()
+        .deleteConfirmation($pendingDelete, title: { "Delete the \(timeLabel($0)) alarm?" }, onDelete: delete)
         .sheet(item: $editing) { record in AlarmEditorView(record: record) { editing = nil } }
         .sheet(isPresented: $creating) { AlarmEditorView(record: nil) { creating = false } }
         .task { for await state in AlarmManager.shared.authorizationUpdates { authorization = state } }
@@ -108,21 +114,30 @@ struct AlarmsView: View {
         .padding(.leading, 24)
         .padding(.trailing, 16)
         .padding(.vertical, 18)
-        .overlay(alignment: .bottom) { Hairline() }
         .contentShape(Rectangle())
         .onTapGesture { if !locked { editing = alarm } }
         .contextMenu {
             if !locked {
-                Button("Delete", role: .destructive) {
-                    Task {
-                        guard await services.guarded(.editAlarm(alarm.id)) else { return }
-                        context.delete(alarm)
-                        try? context.save()
-                        await services.sync.sync()
-                    }
-                }
+                Button(role: .destructive) { pendingDelete = alarm } label: { Label("Delete", systemImage: "trash") }
             }
         }
+    }
+
+    private func delete(_ alarm: AlarmRecord) {
+        Task {
+            guard await services.guarded(.editAlarm(alarm.id)) else { return }
+            Diagnostics.log("alarm deleted \(alarm.id.short)")
+            context.delete(alarm)
+            try? context.save()
+            await services.sync.sync()
+        }
+    }
+
+    private func timeLabel(_ alarm: AlarmRecord) -> String {
+        var parts = DateComponents()
+        parts.hour = alarm.hour
+        parts.minute = alarm.minute
+        return Calendar.current.date(from: parts)?.formatted(date: .omitted, time: .shortened) ?? ""
     }
 
     private func dayLabel(_ date: Date) -> String {

@@ -2,7 +2,8 @@ import SwiftUI
 import VisionKit
 
 struct BarcodeScannerView: UIViewControllerRepresentable {
-    /// Registration wants one code: stop the camera immediately so teardown doesn't compete with the keyboard.
+    /// Registration wants one code: ignore reads after the first. The camera keeps running until the view goes away —
+    /// stopping a capture session blocks the main thread and stalled the keyboard (FigCaptureSource err -17281).
     var stopsOnFirstScan = false
     var onScan: (_ symbology: String, _ payload: String) -> Void
 
@@ -19,11 +20,11 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
         context.coordinator.onScan = onScan
-        if !scanner.isScanning, !context.coordinator.isFinished { try? scanner.startScanning() }
+        if !scanner.isScanning { try? scanner.startScanning() }
     }
 
     static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
-        scanner.stopScanning()
+        if scanner.isScanning { scanner.stopScanning() }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(stopsOnFirstScan: stopsOnFirstScan, onScan: onScan) }
@@ -46,10 +47,7 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
                 guard case .barcode(let barcode) = item, let payload = barcode.payloadStringValue else { continue }
                 if let last, last.payload == payload, Date.now.timeIntervalSince(last.at) < 2 { continue }
                 last = (payload, .now)
-                if stopsOnFirstScan {
-                    finished = true
-                    scanner.stopScanning()
-                }
+                if stopsOnFirstScan { finished = true }
                 onScan(barcode.observation.symbology.rawValue, payload)
             }
         }

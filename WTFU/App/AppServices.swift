@@ -28,6 +28,9 @@ final class AppServices {
                 Task { @MainActor in await AppServices.shared.sync.sync() }
             })
         }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-seedDemo") { seedDemo() }
+        #endif
         home.start(services: self)
         Task {
             for await _ in AlarmManager.shared.authorizationUpdates { await sync.sync() }
@@ -111,4 +114,19 @@ final class AppServices {
     }
 
     static func backgroundSync() async { await shared.sync.sync() }
+
+    #if DEBUG
+    /// Simulator-only demo data (launch argument -seedDemo) so lists can be checked without a camera or NFC.
+    private func seedDemo() {
+        guard codes().isEmpty else { return }
+        let context = container.mainContext
+        context.insert(CodeRecord(spec: CodeSpec(name: "Bathroom", kind: .nfcUID("04A29C115B7F"))))
+        context.insert(CodeRecord(spec: CodeSpec(name: "Toothpaste", kind: .barcode(symbology: "VNBarcodeSymbologyEAN13", payload: "9300633612345"))))
+        context.insert(CodeRecord(spec: CodeSpec(name: "Kettle", kind: .barcode(symbology: "VNBarcodeSymbologyQR", payload: "KETTLE"))))
+        context.insert(AlarmRecord(spec: AlarmSpec(hour: 6, minute: 30, weekdays: [.monday, .tuesday, .wednesday, .thursday, .friday])))
+        context.insert(AlarmRecord(spec: AlarmSpec(hour: 8, minute: 0, weekdays: [.saturday, .sunday])))
+        try? context.save()
+        local.update { $0.onboarded = true }
+    }
+    #endif
 }
