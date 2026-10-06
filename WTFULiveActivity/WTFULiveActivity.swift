@@ -61,8 +61,8 @@ private struct Countdown: View {
         switch state.mode {
         case .countdown(let countdown):
             Text(timerInterval: Date.now...max(Date.now, countdown.fireDate), countsDown: true)
-        case .paused:
-            Text("—")
+        case .paused(let paused):
+            Text(Duration.seconds(max(0, paused.totalCountdownDuration - paused.previouslyElapsedDuration)).formatted(.time(pattern: .minuteSecond)))
         case .alert:
             Image(systemName: "alarm")
         @unknown default:

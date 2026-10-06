@@ -11,13 +11,14 @@ struct ScannerView: View {
     @State private var accepted: [CodeSpec] = []
     @State private var wrong = false
     @State private var reader = NFCReader()
+    @State private var tagTask: Task<Void, Never>?
     private let services = AppServices.shared
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .top) {
                 if mode == .camera {
-                    BarcodeScannerView { hit in evaluate(.barcode(symbology: hit.symbology, payload: hit.payload)) }
+                    BarcodeScannerView(onUnavailable: cameraUnavailable) { hit in evaluate(.barcode(symbology: hit.symbology, payload: hit.payload)) }
                     ViewfinderOverlay()
                 } else {
                     Color(white: 0.11)
@@ -44,6 +45,10 @@ struct ScannerView: View {
         // Any touch here means the user is dealing with the alarm, which is what allows scan grace.
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in services.router.engage(.touchedScanner) })
         .onAppear(perform: configure)
+        .onDisappear {
+            tagTask?.cancel()
+            reader.cancel()
+        }
         .task {
             while !Task.isCancelled {
                 await services.extendGrace(for: occurrence)
@@ -102,10 +107,25 @@ struct ScannerView: View {
         if mode == .nfc { readTag() }
     }
 
+    /// The camera can't be used: switch to tags if they're accepted, otherwise go to the escape phrase.
+    private func cameraUnavailable() {
+        if modes?.alternative == .nfc || accepted.contains(where: \.kind.isNFC) {
+            mode = .nfc
+            readTag()
+        } else {
+            onEscape()
+        }
+    }
+
     private func readTag() {
-        Task {
+        guard tagTask == nil else { return }
+        let accepted = accepted
+        tagTask = Task {
+            defer { tagTask = nil }
             let uidOnly = accepted.filter(\.kind.isNFC).allSatisfy { if case .nfcUID = $0.kind { true } else { false } }
-            guard let read = try? await reader.read(prompt: "Hold your iPhone near your tag", idOnlyWhenPermanent: uidOnly) else { return }
+            // A wrong tag keeps the sheet open ("Wrong tag") and listens again, instead of closing with a tick.
+            guard let read = try? await reader.read(prompt: "Hold your iPhone near your tag", idOnlyWhenPermanent: uidOnly,
+                                                    accept: { CodeMatcher.match(.nfc($0), in: accepted) != nil }) else { return }
             evaluate(.nfc(read))
         }
     }

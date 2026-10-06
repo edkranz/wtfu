@@ -7,22 +7,36 @@ struct AlarmEditorView: View {
     let onDone: () -> Void
 
     @Environment(\.modelContext) private var context
-    @State private var hour12 = 6
-    @State private var minute = 30
-    @State private var isPM = false
-    @State private var weekdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, .friday]
-    @State private var label = ""
-    @State private var accepted: AcceptedCodes = .any
+    // Seeded in init (not onAppear), so an existing alarm opens with its own values — no second render, no jump.
+    @State private var time: Date
+    @State private var weekdays: Set<Weekday>
+    @State private var label: String
+    @State private var accepted: AcceptedCodes
     @State private var chainOverride: ChainSettings?
     @State private var tone: String?
+    private let defaultChain: ChainSettings
     private let services = AppServices.shared
+
+    init(record: AlarmRecord?, onDone: @escaping () -> Void) {
+        self.record = record
+        self.onDone = onDone
+        let spec = record?.spec
+        let calendar = Calendar.current
+        _time = State(initialValue: calendar.date(bySettingHour: spec?.hour ?? 6, minute: spec?.minute ?? 30, second: 0, of: .now) ?? .now)
+        _weekdays = State(initialValue: spec?.weekdays ?? [.monday, .tuesday, .wednesday, .thursday, .friday])
+        _label = State(initialValue: spec?.label ?? "")
+        _accepted = State(initialValue: spec?.accepted ?? .any)
+        _chainOverride = State(initialValue: spec?.chainOverride)
+        _tone = State(initialValue: spec?.tone)
+        defaultChain = AppServices.shared.local.state.settings.chain
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    timeWheel.padding(.top, 24)
-                    dayButtons.padding(.horizontal, 24).padding(.vertical, 36)
+                    TimeWheel(time: $time).padding(.top, 24)
+                    DayButtons(weekdays: $weekdays).padding(.horizontal, 24).padding(.vertical, 36)
                     Hairline()
                     NavigationLink { CodeChoiceView(accepted: $accepted) } label: {
                         HairlineRow(title: "Codes", systemImage: "wave.3.right") { Text(acceptedLabel) }
@@ -31,13 +45,13 @@ struct AlarmEditorView: View {
                     Menu {
                         Button("Default") { chainOverride = nil }
                         ForEach([15.0, 30, 60, 120], id: \.self) { interval in
-                            Button("Every \(Int(interval)) s") { chainOverride = ChainSettings(interval: interval, duration: currentChain.duration) }
+                            Button("Every \(Int(interval)) s") { chainOverride = ChainSettings.capped(interval: interval, duration: currentChain.duration) }
                         }
                         ForEach([20.0, 30, 60, 90, 120], id: \.self) { minutes in
-                            Button("For \(Int(minutes)) min") { chainOverride = ChainSettings(interval: currentChain.interval, duration: minutes * 60) }
+                            Button("For \(Int(minutes)) min") { chainOverride = ChainSettings.capped(interval: currentChain.interval, duration: minutes * 60) }
                         }
                     } label: {
-                        HairlineRow(title: "Re-ring", systemImage: "arrow.trianglehead.2.clockwise") { Text(chainLabel) }
+                        HairlineRow(title: "Re-ring", systemImage: "arrow.trianglehead.2.clockwise") { Text(currentChain.label) }
                     }
                     .buttonStyle(.plain)
                     NavigationLink { ToneChoiceView(tone: $tone) } label: {
@@ -49,14 +63,12 @@ struct AlarmEditorView: View {
                     }
                     if let record {
                         Button("Delete", role: .destructive) {
-                            Task {
-                                if await services.guarded(.editAlarm(record.id)) {
-                                    context.delete(record)
-                                    try? context.save()
-                                    services.syncSoon()
-                                }
-                                onDone()
+                            if services.allowsNow(.editAlarm(record.id)) {
+                                context.delete(record)
+                                try? context.save()
+                                services.syncSoon()
                             }
+                            onDone()
                         }
                         .font(Theme.sans(16))
                         .padding(.top, 40)
@@ -74,33 +86,64 @@ struct AlarmEditorView: View {
             }
         }
         .tint(Theme.ink)
-        .onAppear {
-            load()
-            Diagnostics.log("editor appeared")
+        .onAppear { Diagnostics.log("editor appeared") }
+    }
+
+    private var currentChain: ChainSettings { chainOverride ?? defaultChain }
+
+    private var acceptedLabel: String {
+        switch accepted {
+        case .any: "Any"
+        case .only(let ids): "\(ids.count)"
         }
     }
 
-    private var timeWheel: some View {
-        HStack(spacing: 0) {
-            Picker("Hour", selection: $hour12) {
-                ForEach(1...12, id: \.self) { Text("\($0)").font(Theme.serif(26)).tag($0) }
-            }
-            Picker("Minute", selection: $minute) {
-                ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(Theme.serif(26)).tag($0) }
-            }
-            Picker("AM or PM", selection: $isPM) {
-                Text("am").font(Theme.serif(22, italic: true)).tag(false)
-                Text("pm").font(Theme.serif(22, italic: true)).tag(true)
-            }
+    private func save() {
+        if let record, !services.allowsNow(.editAlarm(record.id)) {
+            onDone()
+            return
         }
-        .pickerStyle(.wheel)
-        .frame(height: 200)
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+        let hour = parts.hour ?? 6
+        let minute = parts.minute ?? 30
+        var spec = record?.spec ?? AlarmSpec(hour: hour, minute: minute)
+        spec.hour = hour
+        spec.minute = minute
+        spec.weekdays = weekdays
+        spec.oneOffDay = weekdays.isEmpty ? OccurrenceCalculator.oneOffDay(hour: hour, minute: minute, now: .now) : nil
+        spec.label = label
+        spec.isEnabled = true
+        spec.activeSince = .now
+        spec.accepted = accepted
+        spec.chainOverride = chainOverride
+        spec.tone = tone
+        if let record { record.apply(spec) } else { context.insert(AlarmRecord(spec: spec)) }
+        try? context.save()
+        onDone()
+        services.syncSoon()
     }
+}
 
-    private var dayButtons: some View {
-        let days: [(Weekday, String)] = [(.monday, "M"), (.tuesday, "T"), (.wednesday, "W"), (.thursday, "T"), (.friday, "F"), (.saturday, "S"), (.sunday, "S")]
-        return HStack(spacing: 6) {
-            ForEach(days, id: \.0) { day, letter in
+/// The native wheel: one UIDatePicker (fast, follows the 12/24-hour setting) instead of three custom pickers.
+private struct TimeWheel: View {
+    @Binding var time: Date
+
+    var body: some View {
+        DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+            .datePickerStyle(.wheel)
+            .labelsHidden()
+            .frame(maxWidth: .infinity)
+    }
+}
+
+private struct DayButtons: View {
+    @Binding var weekdays: Set<Weekday>
+    private static let days: [(Weekday, String)] = [(.monday, "M"), (.tuesday, "T"), (.wednesday, "W"), (.thursday, "T"), (.friday, "F"), (.saturday, "S"), (.sunday, "S")]
+    private static let names = Calendar.current.weekdaySymbols
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Self.days, id: \.0) { day, letter in
                 let on = weekdays.contains(day)
                 Button {
                     if on { weekdays.remove(day) } else { weekdays.insert(day) }
@@ -112,63 +155,22 @@ struct AlarmEditorView: View {
                         .overlay(Capsule().stroke(on ? Theme.ink : Theme.hairline, lineWidth: 1))
                         .foregroundStyle(on ? Theme.ground : Theme.muted)
                 }
-                .accessibilityLabel(Calendar.current.weekdaySymbols[day.rawValue - 1])
+                .accessibilityLabel(Self.names[day.rawValue - 1])
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
     }
+}
 
-    private var currentChain: ChainSettings { chainOverride ?? services.local.state.settings.chain }
-
-    private var acceptedLabel: String {
-        switch accepted {
-        case .any: "Any"
-        case .only(let ids): "\(ids.count)"
-        }
+extension ChainSettings {
+    /// A chain no longer than `maxCount` alarms: long durations at short intervals are shortened.
+    static func capped(interval: TimeInterval, duration: TimeInterval) -> ChainSettings {
+        ChainSettings(interval: interval, duration: min(duration, interval * Double(maxCount - 1)))
     }
 
-    private var chainLabel: String {
-        "\(Int(currentChain.interval)) s · \(Int(currentChain.duration / 60)) min"
-    }
-
-    private var hour24: Int { (hour12 % 12) + (isPM ? 12 : 0) }
-
-    private func load() {
-        guard let spec = record?.spec else { return }
-        hour12 = spec.hour % 12 == 0 ? 12 : spec.hour % 12
-        isPM = spec.hour >= 12
-        minute = spec.minute
-        weekdays = spec.weekdays
-        label = spec.label
-        accepted = spec.accepted
-        chainOverride = spec.chainOverride
-        tone = spec.tone
-    }
-
-    private func save() {
-        Task {
-            if let record, !(await services.guarded(.editAlarm(record.id))) {
-                onDone()
-                return
-            }
-            apply()
-            services.syncSoon()
-            onDone()
-        }
-    }
-
-    private func apply() {
-        var spec = record?.spec ?? AlarmSpec(hour: hour24, minute: minute)
-        spec.hour = hour24
-        spec.minute = minute
-        spec.weekdays = weekdays
-        spec.oneOffDay = weekdays.isEmpty ? OccurrenceCalculator.oneOffDay(hour: hour24, minute: minute, now: .now) : nil
-        spec.label = label
-        spec.isEnabled = true
-        spec.accepted = accepted
-        spec.chainOverride = chainOverride
-        spec.tone = tone
-        if let record { record.apply(spec) } else { context.insert(AlarmRecord(spec: spec)) }
-        try? context.save()
+    var label: String {
+        let minutes = Int(effectiveDuration / 60)
+        let span = minutes >= 60 && minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes) min"
+        return "\(Int(interval)) s · \(span)"
     }
 }

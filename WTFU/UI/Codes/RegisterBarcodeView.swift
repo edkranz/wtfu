@@ -7,6 +7,7 @@ struct RegisterBarcodeView: View {
 
     @Environment(\.modelContext) private var context
     @State private var hit: BarcodeHit?
+    @State private var cameraUnavailable = false
     @State private var scannerID = UUID()
     @State private var name = ""
     @FocusState private var nameFocused: Bool
@@ -14,12 +15,12 @@ struct RegisterBarcodeView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                if BarcodeScannerView.isAvailable {
+                if BarcodeScannerView.isAvailable && !cameraUnavailable {
                     // Stays mounted after the read so the camera isn't torn down while the keyboard comes up.
                     // Called twice per read: at once (outline), then again with the captured frame.
-                    BarcodeScannerView(stopsOnFirstScan: true) { hit in
+                    BarcodeScannerView(stopsOnFirstScan: true, onUnavailable: { cameraUnavailable = true }) { hit in
                         let first = self.hit == nil
-                        withAnimation(.easeIn(duration: 0.15)) { self.hit = hit }
+                        self.hit = hit
                         if first {
                             Diagnostics.log("register barcode: read \(hit.symbology) (\(hit.payload.count) chars)")
                             nameFocused = true
@@ -28,6 +29,7 @@ struct RegisterBarcodeView: View {
                     .id(scannerID)
                 } else {
                     Color(white: 0.11)
+                    if cameraUnavailable || !BarcodeScannerView.isAvailable { cameraHelp }
                 }
                 if let hit {
                     frozen(hit)
@@ -35,6 +37,9 @@ struct RegisterBarcodeView: View {
                     ViewfinderOverlay(width: 260, height: 170)
                 }
             }
+            // Fixed size: the panel and keyboard appearing must not resize the live preview (that moved the outline
+            // off the barcode and re-laid-out the camera mid-animation).
+            .frame(height: 430)
             .clipped()
             .overlay(alignment: .top) { controls }
             if hit != nil {
@@ -48,8 +53,21 @@ struct RegisterBarcodeView: View {
                 .padding(24)
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
+        .ignoresSafeArea(.keyboard)
+    }
+
+    private var cameraHelp: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "camera").font(.system(size: 32, weight: .ultraLight))
+            Button("Allow camera") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            .font(Theme.sans(16, weight: .regular))
+        }
+        .foregroundStyle(.white)
     }
 
     /// The frame the code was read from, held still, with the code outlined.
@@ -63,6 +81,7 @@ struct RegisterBarcodeView: View {
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
                 }
+                .transition(.opacity.animation(.easeIn(duration: 0.15)))
             } else {
                 Color.black.opacity(0.6)
             }
@@ -96,14 +115,12 @@ struct RegisterBarcodeView: View {
     private func save() {
         guard let hit else { return }
         Diagnostics.log("register barcode: save tapped")
-        Task {
-            let allowed = await AppServices.shared.guarded(.editCodes)
-            Diagnostics.log("register barcode: \(allowed ? "saved" : "blocked by lock")")
-            if allowed {
-                context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: hit.symbology, payload: hit.payload))))
-                try? context.save()
-            }
-            onDone()
+        let allowed = AppServices.shared.allowsNow(.editCodes)
+        Diagnostics.log("register barcode: \(allowed ? "saved" : "blocked by lock")")
+        if allowed {
+            context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: hit.symbology, payload: hit.payload))))
+            try? context.save()
         }
+        onDone()
     }
 }

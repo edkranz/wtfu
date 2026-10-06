@@ -15,27 +15,40 @@ enum Tones {
     }
 }
 
-/// Plays a few seconds of a tone in the picker.
-@MainActor
-final class TonePreview {
+/// Plays a few seconds of a tone in the picker. Audio session and player work happen on a serial queue, off the
+/// main thread; the session is deactivated afterwards so other audio (music) comes back to full volume.
+final class TonePreview: @unchecked Sendable {
     static let shared = TonePreview()
+    private let queue = DispatchQueue(label: "au.kranz.wtfu.tone-preview")
     private var player: AVAudioPlayer?
+    private var generation = 0
 
     func play(_ tone: String?) {
-        stop()
-        guard let tone, let url = Tones.url(tone) else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.duckOthers])
-        player = try? AVAudioPlayer(contentsOf: url)
-        player?.play()
-        let current = player
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(4))
-            if self.player === current { self.stop() }
+        let url = tone.flatMap(Tones.url)
+        queue.async {
+            self.stopLocked()
+            guard let url else { return }
+            self.generation += 1
+            let current = self.generation
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, options: [.duckOthers])
+            try? session.setActive(true)
+            self.player = try? AVAudioPlayer(contentsOf: url)
+            self.player?.play()
+            self.queue.asyncAfter(deadline: .now() + 4) {
+                if self.generation == current { self.stopLocked() }
+            }
         }
     }
 
     func stop() {
+        queue.async { self.stopLocked() }
+    }
+
+    private func stopLocked() {
+        guard player != nil else { return }
         player?.stop()
         player = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

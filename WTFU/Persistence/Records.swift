@@ -8,7 +8,11 @@ final class AlarmRecord {
     var hour: Int
     var minute: Int
     var weekdayValues: [Int]
+    /// Legacy (instant of local midnight); read once and replaced by `oneOffDayKey`.
     var oneOffDay: Date?
+    /// "yyyy-MM-dd": a calendar day, independent of time zone.
+    var oneOffDayKey: String?
+    var activeSince: Date?
     var label: String
     var isEnabled: Bool
     var acceptsAnyCode: Bool
@@ -35,7 +39,9 @@ final class AlarmRecord {
         hour = spec.hour
         minute = spec.minute
         weekdayValues = spec.weekdays.map(\.rawValue).sorted()
-        oneOffDay = spec.oneOffDay
+        oneOffDay = nil
+        oneOffDayKey = spec.oneOffDay.map { String(format: "%04d-%02d-%02d", $0.year, $0.month, $0.day) }
+        activeSince = spec.activeSince
         label = spec.label
         isEnabled = spec.isEnabled
         switch spec.accepted {
@@ -55,11 +61,19 @@ final class AlarmRecord {
         AlarmSpec(
             id: id, hour: hour, minute: minute,
             weekdays: Set(weekdayValues.compactMap(Weekday.init(rawValue:))),
-            oneOffDay: oneOffDay, label: label, isEnabled: isEnabled,
+            oneOffDay: localDay, label: label, isEnabled: isEnabled,
             accepted: acceptsAnyCode ? .any : .only(Set(acceptedCodeIDs)),
             chainOverride: chainInterval.flatMap { interval in chainDuration.map { ChainSettings(interval: interval, duration: $0) } },
-            tone: tone
+            tone: tone, activeSince: activeSince
         )
+    }
+
+    private var localDay: LocalDay? {
+        if let key = oneOffDayKey {
+            let parts = key.split(separator: "-").compactMap { Int($0) }
+            if parts.count == 3 { return LocalDay(year: parts[0], month: parts[1], day: parts[2]) }
+        }
+        return oneOffDay.map { LocalDay($0) }
     }
 }
 
@@ -77,9 +91,18 @@ final class CodeRecord {
         createdAt = spec.createdAt
     }
 
+    /// Decoded once per code (kind never changes after registration), so list rows don't JSON-decode each render.
+    var kind: CodeKind? {
+        if let cached = CodeRecord.kinds[id] { return cached }
+        let decoded = try? JSONDecoder().decode(CodeKind.self, from: kindData)
+        CodeRecord.kinds[id] = decoded
+        return decoded
+    }
+
+    nonisolated(unsafe) private static var kinds: [UUID: CodeKind] = [:]
+
     var spec: CodeSpec? {
-        guard let kind = try? JSONDecoder().decode(CodeKind.self, from: kindData) else { return nil }
-        return CodeSpec(id: id, name: name, kind: kind, createdAt: createdAt)
+        kind.map { CodeSpec(id: id, name: name, kind: $0, createdAt: createdAt) }
     }
 }
 
@@ -90,6 +113,8 @@ enum WakeMethod: String {
 
 @Model
 final class WakeEventRecord {
+    #Index<WakeEventRecord>([\.occurrenceStart])
+
     var alarmID: UUID
     var occurrenceStart: Date
     var dismissedAt: Date

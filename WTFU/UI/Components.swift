@@ -105,6 +105,7 @@ struct HairlineRow<Trailing: View>: View {
 struct DayLetters: View {
     let weekdays: Set<Weekday>
     private static let order: [(Weekday, String)] = [(.monday, "M"), (.tuesday, "T"), (.wednesday, "W"), (.thursday, "T"), (.friday, "F"), (.saturday, "S"), (.sunday, "S")]
+    private static let names = Calendar.current.weekdaySymbols
 
     var body: some View {
         HStack(spacing: 6) {
@@ -114,7 +115,7 @@ struct DayLetters: View {
         }
         .font(Theme.sans(11, weight: .regular))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(weekdays.sorted().map { Calendar.current.weekdaySymbols[$0.rawValue - 1] }.joined(separator: ", "))
+        .accessibilityLabel(weekdays.sorted().map { Self.names[$0.rawValue - 1] }.joined(separator: ", "))
     }
 }
 
@@ -130,5 +131,12 @@ struct CodeIcon: View {
         case .barcode(let symbology, _): symbology.localizedCaseInsensitiveContains("QR") ? "qrcode" : "barcode"
         default: "wave.3.right"
         }
+    }
+}
+
+/// Row tap feedback: dims while pressed (rows used to give none until the sheet appeared).
+struct PressedRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.45 : 1)
     }
 }

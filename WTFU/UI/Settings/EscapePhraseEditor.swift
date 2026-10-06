@@ -38,16 +38,17 @@ struct EscapePhraseEditor: View {
         }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
-        .onAppear { focused = true }
+        .task {
+            try? await Task.sleep(for: .milliseconds(350))  // after the cover's animation, not during it
+            focused = true
+        }
     }
 
     private func save() {
         let candidate = phrase.trimmingCharacters(in: .whitespacesAndNewlines)
-        Task {
-            if EscapePhrase.isAcceptable(candidate), await services.guarded(.editSettings) {
-                services.local.update { $0.settings.escapePhrase = candidate }
-            }
-            onDone()
+        if EscapePhrase.isAcceptable(candidate), services.allowsNow(.editSettings) {
+            services.local.update { $0.settings.escapePhrase = candidate }
         }
+        onDone()
     }
 }
