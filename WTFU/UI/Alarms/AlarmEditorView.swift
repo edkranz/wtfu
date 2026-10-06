@@ -14,6 +14,7 @@ struct AlarmEditorView: View {
     @State private var label = ""
     @State private var accepted: AcceptedCodes = .any
     @State private var chainOverride: ChainSettings?
+    @State private var tone: String?
     private let services = AppServices.shared
 
     var body: some View {
@@ -37,6 +38,10 @@ struct AlarmEditorView: View {
                         }
                     } label: {
                         HairlineRow(title: "Re-ring", systemImage: "arrow.trianglehead.2.clockwise") { Text(chainLabel) }
+                    }
+                    .buttonStyle(.plain)
+                    NavigationLink { ToneChoiceView(tone: $tone) } label: {
+                        HairlineRow(title: "Tone", systemImage: "speaker.wave.2") { Text(tone ?? "Default") }
                     }
                     .buttonStyle(.plain)
                     HairlineRow(title: "Label", systemImage: "text.alignleft") {
@@ -134,6 +139,7 @@ struct AlarmEditorView: View {
         label = spec.label
         accepted = spec.accepted
         chainOverride = spec.chainOverride
+        tone = spec.tone
     }
 
     private func save() {
@@ -158,6 +164,7 @@ struct AlarmEditorView: View {
         spec.isEnabled = true
         spec.accepted = accepted
         spec.chainOverride = chainOverride
+        spec.tone = tone
         if let record { record.apply(spec) } else { context.insert(AlarmRecord(spec: spec)) }
         try? context.save()
     }

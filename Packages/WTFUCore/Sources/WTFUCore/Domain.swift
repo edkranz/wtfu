@@ -42,10 +42,13 @@ public struct AlarmSpec: Identifiable, Codable, Hashable, Sendable {
     public var isEnabled: Bool
     public var accepted: AcceptedCodes
     public var chainOverride: ChainSettings?
+    /// Bundled tone name (e.g. "Klaxon"); nil plays the system alarm sound.
+    public var tone: String?
 
     public init(
         id: UUID = UUID(), hour: Int, minute: Int, weekdays: Set<Weekday> = [], oneOffDay: Date? = nil,
-        label: String = "", isEnabled: Bool = true, accepted: AcceptedCodes = .any, chainOverride: ChainSettings? = nil
+        label: String = "", isEnabled: Bool = true, accepted: AcceptedCodes = .any, chainOverride: ChainSettings? = nil,
+        tone: String? = nil
     ) {
         self.id = id
         self.hour = hour
@@ -56,6 +59,7 @@ public struct AlarmSpec: Identifiable, Codable, Hashable, Sendable {
         self.isEnabled = isEnabled
         self.accepted = accepted
         self.chainOverride = chainOverride
+        self.tone = tone
     }
 
     public func chain(_ settings: AppSettings) -> ChainSettings { chainOverride ?? settings.chain }

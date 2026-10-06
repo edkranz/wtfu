@@ -12,9 +12,11 @@ public struct PlannedAlarm: Hashable, Sendable {
     public let occurrence: Occurrence
     public let fireDate: Date
     public let role: AlarmRole
+    public let tone: String?
 
-    public init(occurrence: Occurrence, fireDate: Date, role: AlarmRole) {
-        self.id = DeterministicID.make(occurrence, fireDate: fireDate, role: role)
+    public init(occurrence: Occurrence, fireDate: Date, role: AlarmRole, tone: String? = nil) {
+        self.id = DeterministicID.make(occurrence, fireDate: fireDate, role: role, tone: tone)
+        self.tone = tone
         self.occurrence = occurrence
         self.fireDate = fireDate
         self.role = role
@@ -68,7 +70,7 @@ public struct ChainPlanner: Sendable {
     public func plan(_ input: PlannerInput) -> PlannerOutput {
         let calculator = OccurrenceCalculator(calendar: calendar)
         var decisions: [Occurrence: Bool] = [:]
-        var candidates: [(occurrence: Occurrence, chain: ChainSettings, ringOnce: Bool)] = []
+        var candidates: [(occurrence: Occurrence, chain: ChainSettings, ringOnce: Bool, tone: String?)] = []
 
         for alarm in input.alarms where alarm.isEnabled {
             let chain = alarm.chain(input.settings)
@@ -80,7 +82,7 @@ public struct ChainPlanner: Sendable {
                 let away = start > input.now ? input.isAway : (input.awayDecisions[occurrence] ?? false)
                 decisions[occurrence] = away
                 if away && input.settings.awayBehaviour == .skip { continue }
-                candidates.append((occurrence, chain, away))
+                candidates.append((occurrence, chain, away, alarm.tone))
             }
         }
         // An occurrence that already started stays until its chain ends, even if a time-zone change
@@ -92,7 +94,7 @@ public struct ChainPlanner: Sendable {
             guard occurrence.start.addingTimeInterval(chain.duration) > input.now else { continue }
             decisions[occurrence] = away
             if away && input.settings.awayBehaviour == .skip { continue }
-            candidates.append((occurrence, chain, away))
+            candidates.append((occurrence, chain, away, alarm.tone))
         }
         candidates.sort { $0.occurrence.start < $1.occurrence.start }
 
@@ -102,15 +104,15 @@ public struct ChainPlanner: Sendable {
         for candidate in candidates {
             let occurrence = candidate.occurrence
             if candidate.ringOnce {
-                planned.append(PlannedAlarm(occurrence: occurrence, fireDate: occurrence.start, role: .ringOnce))
+                planned.append(PlannedAlarm(occurrence: occurrence, fireDate: occurrence.start, role: .ringOnce, tone: candidate.tone))
                 continue
             }
             if occurrence.start <= input.now { active.append(occurrence) }
             if chained < Self.chainedOccurrences {
                 chained += 1
-                planned += chainAlarms(occurrence, candidate.chain, pausedUntil: input.pausedUntil[occurrence], now: input.now)
+                planned += chainAlarms(occurrence, candidate.chain, pausedUntil: input.pausedUntil[occurrence], now: input.now, tone: candidate.tone)
             } else {
-                planned.append(PlannedAlarm(occurrence: occurrence, fireDate: occurrence.start, role: .primary))
+                planned.append(PlannedAlarm(occurrence: occurrence, fireDate: occurrence.start, role: .primary, tone: candidate.tone))
             }
         }
 
@@ -128,16 +130,16 @@ public struct ChainPlanner: Sendable {
         output.alarms.lazy.filter { $0.occurrence == occurrence && $0.fireDate > now }.map(\.fireDate).min()
     }
 
-    private func chainAlarms(_ occurrence: Occurrence, _ chain: ChainSettings, pausedUntil: Date?, now: Date) -> [PlannedAlarm] {
+    private func chainAlarms(_ occurrence: Occurrence, _ chain: ChainSettings, pausedUntil: Date?, now: Date, tone: String?) -> [PlannedAlarm] {
         let grid = (0..<chain.count).map { (index: $0, date: chain.fireDate($0, from: occurrence.start)) }
         let role = { (index: Int) in index == 0 ? AlarmRole.primary : .followUp }
         guard let pause = pausedUntil, pause > now else {
-            return grid.map { PlannedAlarm(occurrence: occurrence, fireDate: $0.date, role: role($0.index)) }
+            return grid.map { PlannedAlarm(occurrence: occurrence, fireDate: $0.date, role: role($0.index), tone: tone) }
         }
-        var result = grid.filter { $0.date >= pause }.map { PlannedAlarm(occurrence: occurrence, fireDate: $0.date, role: role($0.index)) }
+        var result = grid.filter { $0.date >= pause }.map { PlannedAlarm(occurrence: occurrence, fireDate: $0.date, role: role($0.index), tone: tone) }
         let end = occurrence.start.addingTimeInterval(chain.duration)
         if pause <= end, !grid.contains(where: { $0.date == pause }) {
-            result.insert(PlannedAlarm(occurrence: occurrence, fireDate: pause, role: .followUp), at: 0)
+            result.insert(PlannedAlarm(occurrence: occurrence, fireDate: pause, role: .followUp, tone: tone), at: 0)
         }
         return result
     }

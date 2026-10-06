@@ -15,6 +15,7 @@ final class AlarmRecord {
     var acceptedCodeIDs: [UUID]
     var chainInterval: Double?
     var chainDuration: Double?
+    var tone: String?
     var createdAt: Date
 
     init(spec: AlarmSpec) {
@@ -47,6 +48,7 @@ final class AlarmRecord {
         }
         chainInterval = spec.chainOverride?.interval
         chainDuration = spec.chainOverride?.duration
+        tone = spec.tone
     }
 
     var spec: AlarmSpec {
@@ -55,7 +57,8 @@ final class AlarmRecord {
             weekdays: Set(weekdayValues.compactMap(Weekday.init(rawValue:))),
             oneOffDay: oneOffDay, label: label, isEnabled: isEnabled,
             accepted: acceptsAnyCode ? .any : .only(Set(acceptedCodeIDs)),
-            chainOverride: chainInterval.flatMap { interval in chainDuration.map { ChainSettings(interval: interval, duration: $0) } }
+            chainOverride: chainInterval.flatMap { interval in chainDuration.map { ChainSettings(interval: interval, duration: $0) } },
+            tone: tone
         )
     }
 }

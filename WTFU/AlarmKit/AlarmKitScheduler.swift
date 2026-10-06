@@ -34,7 +34,8 @@ struct AlarmKitScheduler: AlarmScheduling {
             schedule: .fixed(alarm.fireDate),
             attributes: attributes,
             stopIntent: SyncIntent(),
-            secondaryIntent: needsScan ? ScanIntent(alarmKitID: alarm.id) : nil
+            secondaryIntent: needsScan ? ScanIntent(alarmKitID: alarm.id) : nil,
+            sound: Tones.sound(alarm.tone)
         )
     }
 }
