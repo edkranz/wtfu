@@ -13,6 +13,8 @@ struct RegisterNFCView: View {
     @State private var failed = false
     @State private var name = ""
     @FocusState private var nameFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var focusWhenActive = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,6 +39,13 @@ struct RegisterNFCView: View {
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .task { tap() }
+        .onChange(of: scenePhase) { _, phase in
+            // The NFC sheet makes the app inactive; bring the keyboard up only once it has gone.
+            if phase == .active, focusWhenActive {
+                focusWhenActive = false
+                nameFocused = true
+            }
+        }
         .confirmationDialog("Write to this tag?", isPresented: $offerWrite, titleVisibility: .visible) {
             Button("Write") { write() }
             Button("Cancel", role: .cancel) {}
@@ -64,7 +73,7 @@ struct RegisterNFCView: View {
         Task {
             let read: NFCRead
             do {
-                read = try await reader.read(prompt: first == nil ? "Hold your iPhone near the tag" : "Once more, to check its ID")
+                read = try await reader.read(prompt: first == nil ? "Hold your iPhone near the tag" : "Once more, to check its ID", idOnlyWhenPermanent: first == nil)
             } catch {
                 Diagnostics.log("register tag: read failed \(error)")
                 return
@@ -90,7 +99,7 @@ struct RegisterNFCView: View {
 
     private func accept(_ kind: CodeKind) {
         self.kind = kind
-        nameFocused = true
+        if scenePhase == .active { nameFocused = true } else { focusWhenActive = true }
     }
 
     private func write() {

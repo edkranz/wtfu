@@ -19,7 +19,10 @@ struct RegisterBarcodeView: View {
                     BarcodeScannerView(stopsOnFirstScan: true) { hit in
                         Diagnostics.log("register barcode: read \(hit.symbology) (\(hit.payload.count) chars) frame=\(hit.frozenFrame != nil)")
                         self.hit = hit
-                        nameFocused = true
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(250))  // let the frozen frame land before the keyboard animates in
+                            nameFocused = true
+                        }
                     }
                     .id(scannerID)
                 } else {

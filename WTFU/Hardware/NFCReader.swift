@@ -12,16 +12,26 @@ final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
     private var session: NFCTagReaderSession?
     private var continuation: CheckedContinuation<NFCRead, Error>?
     private var writeID: UUID?
+    private var idOnlyWhenPermanent = false
+    private var started = ContinuousClock.now
 
-    func read(prompt: String) async throws -> NFCRead { try await begin(prompt: prompt, write: nil) }
+    /// `idOnlyWhenPermanent`: stop after the tag's ID when it can't change — skips the NDEF status
+    /// and NDEF read round trips, which are the slow part and unnecessary for UID matching.
+    func read(prompt: String, idOnlyWhenPermanent: Bool = false) async throws -> NFCRead {
+        try await begin(prompt: prompt, write: nil, idOnlyWhenPermanent: idOnlyWhenPermanent)
+    }
 
     /// Writes a WTFU record, only ever to a blank writable tag.
-    func write(_ id: UUID, prompt: String) async throws -> NFCRead { try await begin(prompt: prompt, write: id) }
+    func write(_ id: UUID, prompt: String) async throws -> NFCRead {
+        try await begin(prompt: prompt, write: id, idOnlyWhenPermanent: false)
+    }
 
-    private func begin(prompt: String, write: UUID?) async throws -> NFCRead {
+    private func begin(prompt: String, write: UUID?, idOnlyWhenPermanent: Bool) async throws -> NFCRead {
         try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             writeID = write
+            self.idOnlyWhenPermanent = idOnlyWhenPermanent
+            started = .now
             let session = NFCTagReaderSession(pollingOption: [.iso14443, .iso15693], delegate: self, queue: .main)
             session?.alertMessage = prompt
             self.session = session
@@ -43,6 +53,7 @@ final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
     }
 
     private func handle(_ session: NFCTagReaderSession, _ tag: NFCTag) async {
+        started = .now  // time from tag detection, not from when the sheet opened
         do {
             try await session.connect(to: tag)
             let identifier: Data
@@ -55,7 +66,8 @@ final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
             @unknown default: throw NFCReaderError.unsupportedTag
             }
             var read = NFCRead(identifier: NFCRead.hex(identifier))
-            let (status, _) = try await ndefTag.queryNDEFStatus()
+            let permanent = writeID == nil && NFCRegistration.decide(first: read) != nil
+            let (status, _) = idOnlyWhenPermanent && permanent ? (NFCNDEFStatus.notSupported, 0) : try await ndefTag.queryNDEFStatus()
             if status != .notSupported {
                 let message = try? await ndefTag.readNDEF()
                 if let message, !message.records.isEmpty {
@@ -70,8 +82,8 @@ final class NFCReader: NSObject, NFCTagReaderSessionDelegate {
                     }
                 }
             }
-            session.alertMessage = " "
             session.invalidate()
+            Diagnostics.log("nfc read took \((ContinuousClock.now - started).formatted(.units(allowed: [.milliseconds]))) ndef=\(status != .notSupported)")
             finish(.success(read))
         } catch {
             session.invalidate(errorMessage: "Try again")

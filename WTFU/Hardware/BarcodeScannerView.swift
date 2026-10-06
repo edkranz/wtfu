@@ -30,7 +30,9 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
         context.coordinator.onScan = onScan
-        if !scanner.isScanning { try? scanner.startScanning() }
+        // Only (re)start while still looking — after a read the camera is stopped on purpose and SwiftUI
+        // updates (e.g. the frozen frame appearing) must not start it again.
+        if !scanner.isScanning, !context.coordinator.isFinished { try? scanner.startScanning() }
     }
 
     static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
@@ -44,6 +46,7 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
         var onScan: (BarcodeHit) -> Void
         private let stopsOnFirstScan: Bool
         private var finished = false
+        var isFinished: Bool { finished }
         private var last: (payload: String, at: Date)?
 
         init(stopsOnFirstScan: Bool, onScan: @escaping (BarcodeHit) -> Void) {
@@ -65,7 +68,12 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
                 }
                 finished = true
                 Task { @MainActor in
+                    let started = ContinuousClock.now
                     hit.frozenFrame = try? await scanner.capturePhoto()
+                    // Stop the camera once, now, before the keyboard comes up: a running camera plus live
+                    // recognition starved typing, and stopping it twice (here and on dismantle) hit Fig err -17281.
+                    if scanner.isScanning { scanner.stopScanning() }
+                    Diagnostics.log("barcode freeze took \((ContinuousClock.now - started).formatted(.units(allowed: [.milliseconds])))")
                     self.onScan(hit)
                 }
             }

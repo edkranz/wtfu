@@ -102,7 +102,8 @@ struct ScannerView: View {
 
     private func readTag() {
         Task {
-            guard let read = try? await reader.read(prompt: "Hold your iPhone near your tag") else { return }
+            let uidOnly = accepted.filter(\.kind.isNFC).allSatisfy { if case .nfcUID = $0.kind { true } else { false } }
+            guard let read = try? await reader.read(prompt: "Hold your iPhone near your tag", idOnlyWhenPermanent: uidOnly) else { return }
             evaluate(.nfc(read))
         }
     }

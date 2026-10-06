@@ -12,6 +12,7 @@ final class SyncEngine {
     private(set) var lastOutput: PlannerOutput?
     private(set) var lastErrors: [String] = []
     @ObservationIgnored private var tail: Task<Void, Never>?
+    @ObservationIgnored private var refreshSubmitted = false
     @ObservationIgnored private unowned let services: AppServices
 
     init(services: AppServices) {
@@ -40,18 +41,30 @@ final class SyncEngine {
             now: now, alarms: services.alarms(), settings: state.settings, isAway: services.local.isAway,
             dismissed: Set(events.map(\.occurrence)), awayDecisions: state.awayDecisions, pausedUntil: state.grace.pausedUntil
         )
-        let report = await SyncCoordinator.run(input, planner: ChainPlanner(), scheduler: AlarmKitScheduler())
-        services.local.update {
-            $0.awayDecisions = report.output.awayDecisions
-            $0.grace.prune(before: cutoff)
+        // Planning and every AlarmKit call (each is a blocking XPC round trip) run off the main thread,
+        // so a sync can never freeze the UI — it used to on every scene activation.
+        let started = ContinuousClock.now
+        let report = await Task.detached(priority: .userInitiated) {
+            await SyncCoordinator.run(input, planner: ChainPlanner(), scheduler: AlarmKitScheduler())
+        }.value
+        let elapsed = ContinuousClock.now - started
+
+        // Only touch observed state when it actually changed, so idle syncs don't re-render the app.
+        var grace = state.grace
+        grace.prune(before: cutoff)
+        if report.output.awayDecisions != state.awayDecisions || grace != state.grace {
+            services.local.update {
+                $0.awayDecisions = report.output.awayDecisions
+                $0.grace = grace
+            }
         }
-        lastOutput = report.output
-        lastErrors = report.errors
-        if report.scheduled + report.cancelled > 0 || !report.errors.isEmpty || !report.output.active.isEmpty {
-            Diagnostics.log("sync +\(report.scheduled) -\(report.cancelled) active=\(report.output.active.count) away=\(input.isAway) paused=\(input.pausedUntil.count) errors=\(report.errors.prefix(3))")
+        if lastOutput != report.output { lastOutput = report.output }
+        if lastErrors != report.errors { lastErrors = report.errors }
+        if report.scheduled + report.cancelled > 0 || !report.errors.isEmpty || !report.output.active.isEmpty || elapsed > .milliseconds(150) {
+            Diagnostics.log("sync +\(report.scheduled) -\(report.cancelled) active=\(report.output.active.count) away=\(input.isAway) paused=\(input.pausedUntil.count) took=\(elapsed.formatted(.units(allowed: [.milliseconds]))) errors=\(report.errors.prefix(3))")
         }
         disableFinishedOneOffs(input, now: now)
-        scheduleRefresh()
+        scheduleRefreshOnce()
     }
 
     /// A one-off that has rung switches itself off, like the Clock app.
@@ -65,9 +78,15 @@ final class SyncEngine {
         try? context.save()
     }
 
-    private func scheduleRefresh() {
-        let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskID)
-        request.earliestBeginDate = .now.addingTimeInterval(4 * 60 * 60)
-        try? BGTaskScheduler.shared.submit(request)
+    /// Once per process (it's a blocking XPC call), off the main thread. Each background refresh relaunches us anyway.
+    private func scheduleRefreshOnce() {
+        guard !refreshSubmitted else { return }
+        refreshSubmitted = true
+        let id = Self.refreshTaskID
+        Task.detached(priority: .utility) {
+            let request = BGAppRefreshTaskRequest(identifier: id)
+            request.earliestBeginDate = .now.addingTimeInterval(4 * 60 * 60)
+            try? BGTaskScheduler.shared.submit(request)
+        }
     }
 }
