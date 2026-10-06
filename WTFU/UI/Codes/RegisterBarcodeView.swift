@@ -6,36 +6,38 @@ struct RegisterBarcodeView: View {
     var onDone: () -> Void
 
     @Environment(\.modelContext) private var context
-    @State private var scanned: (symbology: String, payload: String)?
+    @State private var hit: BarcodeHit?
+    @State private var scannerID = UUID()
     @State private var name = ""
     @FocusState private var nameFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack(alignment: .topLeading) {
+            ZStack {
                 if BarcodeScannerView.isAvailable {
                     // Stays mounted after the read so the camera isn't torn down while the keyboard comes up.
-                    BarcodeScannerView(stopsOnFirstScan: true) { symbology, payload in
-                        Diagnostics.log("register barcode: read \(symbology) (\(payload.count) chars)")
-                        scanned = (symbology, payload)
+                    BarcodeScannerView(stopsOnFirstScan: true) { hit in
+                        Diagnostics.log("register barcode: read \(hit.symbology) (\(hit.payload.count) chars) frame=\(hit.frozenFrame != nil)")
+                        self.hit = hit
                         nameFocused = true
                     }
+                    .id(scannerID)
                 } else {
                     Color(white: 0.11)
                 }
-                if let scanned {
-                    Color.black.opacity(0.75)
-                    CodeIcon(kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))
-                        .scaleEffect(2.5)
-                        .foregroundStyle(Theme.ink)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let hit {
+                    frozen(hit)
+                } else {
+                    ViewfinderOverlay(width: 260, height: 170)
                 }
-                Button(action: onDone) { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Cancel").padding(12)
             }
-            if scanned != nil {
+            .clipped()
+            .overlay(alignment: .top) { controls }
+            if hit != nil {
                 VStack(alignment: .leading, spacing: 10) {
                     Theme.label("Name")
-                    TextField("", text: $name).focused($nameFocused).font(Theme.serif(32)).padding(.bottom, 8).overlay(alignment: .bottom) { Hairline(color: Theme.ink) }
+                    TextField("", text: $name).focused($nameFocused).font(Theme.serif(32)).padding(.bottom, 8)
+                        .overlay(alignment: .bottom) { Hairline(color: Theme.ink) }
                     Button("Save", action: save).font(Theme.sans(17, weight: .regular)).frame(maxWidth: .infinity, minHeight: 56)
                         .overlay(Capsule().stroke(Theme.ink, lineWidth: 1)).padding(.top, 24).disabled(name.isEmpty)
                 }
@@ -46,14 +48,55 @@ struct RegisterBarcodeView: View {
         .foregroundStyle(Theme.ink)
     }
 
+    /// The frame the code was read from, held still, with the code outlined.
+    private func frozen(_ hit: BarcodeHit) -> some View {
+        ZStack {
+            if let image = hit.frozenFrame {
+                GeometryReader { proxy in
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .clipped()
+                }
+            } else {
+                Color.black.opacity(0.6)
+            }
+            BarcodeOutline(corners: hit.corners)
+                .stroke(.white, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                .shadow(color: .black.opacity(0.6), radius: 3)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var controls: some View {
+        HStack {
+            Button(action: onDone) { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                .accessibilityLabel("Cancel")
+            Spacer()
+            if hit != nil {
+                Button {
+                    hit = nil
+                    name = ""
+                    scannerID = UUID()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Scan again")
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(12)
+    }
+
     private func save() {
-        guard let scanned else { return }
+        guard let hit else { return }
         Diagnostics.log("register barcode: save tapped")
         Task {
             let allowed = await AppServices.shared.guarded(.editCodes)
             Diagnostics.log("register barcode: \(allowed ? "saved" : "blocked by lock")")
             if allowed {
-                context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: scanned.symbology, payload: scanned.payload))))
+                context.insert(CodeRecord(spec: CodeSpec(name: name, kind: .barcode(symbology: hit.symbology, payload: hit.payload))))
                 try? context.save()
             }
             onDone()

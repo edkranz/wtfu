@@ -12,18 +12,13 @@ struct RegisterNFCView: View {
     @State private var offerWrite = false
     @State private var failed = false
     @State private var name = ""
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Button(action: onDone) { Image(systemName: "xmark").frame(width: 44, height: 44) }.accessibilityLabel("Cancel")
                 Spacer()
-                HStack(spacing: 8) {
-                    Circle().fill(Theme.ink).frame(width: 7, height: 7)
-                    Circle().fill(first == nil && kind == nil ? Theme.hairline : Theme.ink).frame(width: 7, height: 7)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(first == nil ? "Step 1 of 2" : "Step 2 of 2")
             }
             .padding(.horizontal, 12)
             Button(action: tap) { rings }.buttonStyle(.plain).padding(.top, 70).accessibilityLabel("Scan tag")
@@ -32,7 +27,7 @@ struct RegisterNFCView: View {
             if kind != nil {
                 VStack(alignment: .leading, spacing: 10) {
                     Theme.label("Name")
-                    TextField("", text: $name).font(Theme.serif(32)).padding(.bottom, 8).overlay(alignment: .bottom) { Hairline(color: Theme.ink) }
+                    TextField("", text: $name).focused($nameFocused).font(Theme.serif(32)).padding(.bottom, 8).overlay(alignment: .bottom) { Hairline(color: Theme.ink) }
                     Button("Save", action: save).font(Theme.sans(17, weight: .regular)).frame(maxWidth: .infinity, minHeight: 56)
                         .overlay(Capsule().stroke(Theme.ink, lineWidth: 1)).padding(.top, 24).disabled(name.isEmpty)
                 }
@@ -49,7 +44,7 @@ struct RegisterNFCView: View {
     }
 
     private var title: AttributedString {
-        if kind != nil { return "Saved" }
+        if kind != nil { return "Got it" }
         if failed { return "Can't use this tag" }
         var text = AttributedString(first == nil ? "Tap" : "Tap again")
         if let range = text.range(of: "again") { text[range].font = Theme.serif(44, italic: true) }
@@ -68,19 +63,34 @@ struct RegisterNFCView: View {
     private func tap() {
         Task {
             let read: NFCRead
-            do { read = try await reader.read(prompt: "Hold your iPhone near the tag") } catch {
+            do {
+                read = try await reader.read(prompt: first == nil ? "Hold your iPhone near the tag" : "Once more, to check its ID")
+            } catch {
                 Diagnostics.log("register tag: read failed \(error)")
                 return
             }
             Diagnostics.log("register tag: read id=\(read.identifier ?? "-") ndef=\(read.ndefHash != nil) wtfu=\(read.wtfuID != nil) blank=\(read.isBlankWritable)")
             failed = false
-            guard let first else { self.first = read; return }
-            switch NFCRegistration.decide(first: first, second: read) {
-            case .register(let kind): self.kind = kind
-            case .offerWrite: offerWrite = true
-            case .unusable: failed = true; self.first = nil
+            if let first {
+                switch NFCRegistration.decide(first: first, second: read) {
+                case .register(let kind): accept(kind)
+                case .offerWrite: offerWrite = true
+                case .unusable: failed = true; self.first = nil
+                }
+            } else if case .register(let kind)? = NFCRegistration.decide(first: read) {
+                accept(kind)  // permanent ID: one tap is enough
+            } else {
+                // The ID might be random: read again to compare. Give the system sheet a moment to close first.
+                self.first = read
+                try? await Task.sleep(for: .seconds(1))
+                tap()
             }
         }
+    }
+
+    private func accept(_ kind: CodeKind) {
+        self.kind = kind
+        nameFocused = true
     }
 
     private func write() {

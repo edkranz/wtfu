@@ -49,3 +49,22 @@ struct CodesTests {
 extension CodeSpec {
     var kindWTFUID: UUID? { if case .nfcWTFU(let id) = kind { id } else { nil } }
 }
+
+struct SingleTapRegistrationTests {
+    // Ed's sticker tag (NXP NTAG, 7-byte UID) registered from one tap on 2026-10-06.
+    @Test func permanentUIDsRegisterOnFirstTap() {
+        #expect(NFCRegistration.decide(first: NFCRead(identifier: "044A732A543F80")) == .register(.nfcUID("044A732A543F80")))
+        #expect(NFCRegistration.decide(first: NFCRead(identifier: "E004015012345678")) == .register(.nfcUID("E004015012345678")))  // ISO 15693, 8 bytes
+        #expect(NFCRegistration.decide(first: NFCRead(identifier: "8A1B2C3D")) == .register(.nfcUID("8A1B2C3D")))  // 4-byte fixed (non-0x08)
+    }
+
+    @Test func randomOrMissingUIDsNeedASecondTap() {
+        #expect(NFCRegistration.decide(first: NFCRead(identifier: "08A1B2C3")) == nil)  // ISO 14443 random ID (RID)
+        #expect(NFCRegistration.decide(first: NFCRead(identifier: nil)) == nil)
+    }
+
+    @Test func existingWTFURecordRegistersOnFirstTap() {
+        let id = UUID()
+        #expect(NFCRegistration.decide(first: NFCRead(identifier: "08A1B2C3", wtfuID: id)) == .register(.nfcWTFU(id)))
+    }
+}

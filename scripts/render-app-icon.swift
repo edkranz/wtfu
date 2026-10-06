@@ -1,6 +1,7 @@
 // Renders the 1024 px app icon: bold cursive "wtfu" in a chunky alarm clock that fills the tile.
 // Usage: swift scripts/render-app-icon.swift <output.png> [outline|filled]
 import AppKit
+import CoreText
 
 let size = 1024.0
 let style = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : "filled"
@@ -50,13 +51,18 @@ if style == "filled" {
     rim.stroke()
 }
 
-// Word.
+// Word: centre the lowercase body (baseline to x-height) on the face, ignoring the f's loop and tail,
+// and centre the inked width horizontally.
 let ink = style == "filled" ? NSColor.black : NSColor.white
 let font = NSFont(name: "SnellRoundhand-Black", size: 300) ?? NSFont(name: "SnellRoundhand-Bold", size: 300)!
 let word = NSAttributedString(string: "wtfu", attributes: [.font: font, .foregroundColor: ink])
-let bounds = word.boundingRect(with: NSSize(width: 4000, height: 4000), options: [.usesLineFragmentOrigin, .usesFontLeading])
-word.draw(with: NSRect(x: center.x - bounds.width / 2 - 6, y: center.y - bounds.height / 2 - 10, width: bounds.width, height: bounds.height),
-          options: [.usesLineFragmentOrigin, .usesFontLeading])
+let ctLine = CTLineCreateWithAttributedString(word)
+let inkBounds = CTLineGetBoundsWithOptions(ctLine, .useGlyphPathBounds)
+let baselineY = center.y - font.xHeight / 2
+let originX = center.x - inkBounds.width / 2 - inkBounds.minX
+let cg = NSGraphicsContext.current!.cgContext
+cg.textPosition = CGPoint(x: originX, y: baselineY)
+CTLineDraw(ctLine, cg)
 
 NSGraphicsContext.restoreGraphicsState()
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))

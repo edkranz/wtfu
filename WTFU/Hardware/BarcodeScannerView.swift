@@ -1,11 +1,21 @@
 import SwiftUI
 import VisionKit
 
+/// One barcode read: what it says, where it was on screen, and (for registration) the frame it was read from.
+struct BarcodeHit {
+    var symbology: String
+    var payload: String
+    /// Corners in the scanner view's coordinate space: top-left, top-right, bottom-right, bottom-left.
+    var corners: [CGPoint]
+    var frozenFrame: UIImage?
+}
+
 struct BarcodeScannerView: UIViewControllerRepresentable {
-    /// Registration wants one code: ignore reads after the first. The camera keeps running until the view goes away —
-    /// stopping a capture session blocks the main thread and stalled the keyboard (FigCaptureSource err -17281).
+    /// Registration wants one code: capture the frame it was read from and ignore later reads. The camera keeps
+    /// running until the view goes away — stopping a capture session blocks the main thread and stalled the keyboard
+    /// (FigCaptureSource err -17281).
     var stopsOnFirstScan = false
-    var onScan: (_ symbology: String, _ payload: String) -> Void
+    var onScan: (BarcodeHit) -> Void
 
     static var isAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
 
@@ -31,13 +41,12 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        var onScan: (String, String) -> Void
+        var onScan: (BarcodeHit) -> Void
         private let stopsOnFirstScan: Bool
         private var finished = false
-        var isFinished: Bool { finished }
         private var last: (payload: String, at: Date)?
 
-        init(stopsOnFirstScan: Bool, onScan: @escaping (String, String) -> Void) {
+        init(stopsOnFirstScan: Bool, onScan: @escaping (BarcodeHit) -> Void) {
             self.stopsOnFirstScan = stopsOnFirstScan
             self.onScan = onScan
         }
@@ -47,9 +56,65 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
                 guard case .barcode(let barcode) = item, let payload = barcode.payloadStringValue else { continue }
                 if let last, last.payload == payload, Date.now.timeIntervalSince(last.at) < 2 { continue }
                 last = (payload, .now)
-                if stopsOnFirstScan { finished = true }
-                onScan(barcode.observation.symbology.rawValue, payload)
+                let b = barcode.bounds
+                var hit = BarcodeHit(symbology: barcode.observation.symbology.rawValue, payload: payload,
+                                     corners: [b.topLeft, b.topRight, b.bottomRight, b.bottomLeft])
+                guard stopsOnFirstScan else {
+                    onScan(hit)
+                    continue
+                }
+                finished = true
+                Task { @MainActor in
+                    hit.frozenFrame = try? await scanner.capturePhoto()
+                    self.onScan(hit)
+                }
             }
         }
+    }
+}
+
+/// Fine-line corner brackets marking where to aim.
+struct ViewfinderOverlay: View {
+    var width: CGFloat = 240
+    var height: CGFloat = 160
+
+    var body: some View {
+        Color.clear
+            .frame(width: width, height: height)
+            .overlay(alignment: .topLeading) { corner(0) }
+            .overlay(alignment: .topTrailing) { corner(90) }
+            .overlay(alignment: .bottomTrailing) { corner(180) }
+            .overlay(alignment: .bottomLeading) { corner(270) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func corner(_ degrees: Double) -> some View {
+        ViewfinderCorner().stroke(.white, lineWidth: 1.5).frame(width: 28, height: 28).rotationEffect(.degrees(degrees))
+    }
+}
+
+private struct ViewfinderCorner: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        return p
+    }
+}
+
+/// Outline around a read barcode.
+struct BarcodeOutline: Shape {
+    let corners: [CGPoint]
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        guard let first = corners.first else { return p }
+        p.move(to: first)
+        corners.dropFirst().forEach { p.addLine(to: $0) }
+        p.closeSubpath()
+        return p
     }
 }

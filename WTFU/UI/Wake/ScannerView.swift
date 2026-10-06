@@ -17,8 +17,8 @@ struct ScannerView: View {
         VStack(spacing: 0) {
             ZStack(alignment: .top) {
                 if mode == .camera {
-                    BarcodeScannerView { symbology, payload in evaluate(.barcode(symbology: symbology, payload: payload)) }
-                    brackets
+                    BarcodeScannerView { hit in evaluate(.barcode(symbology: hit.symbology, payload: hit.payload)) }
+                    ViewfinderOverlay()
                 } else {
                     Color(white: 0.11)
                     Image(systemName: "wave.3.right")
@@ -49,21 +49,6 @@ struct ScannerView: View {
                 try? await Task.sleep(for: .seconds(10))
             }
         }
-    }
-
-    private var brackets: some View {
-        Color.clear
-            .frame(width: 240, height: 160)
-            .overlay(alignment: .topLeading) { corner(0) }
-            .overlay(alignment: .topTrailing) { corner(90) }
-            .overlay(alignment: .bottomTrailing) { corner(180) }
-            .overlay(alignment: .bottomLeading) { corner(270) }
-            .frame(maxHeight: .infinity)
-            .allowsHitTesting(false)
-    }
-
-    private func corner(_ degrees: Double) -> some View {
-        Corner().stroke(.white, lineWidth: 1).frame(width: 28, height: 28).rotationEffect(.degrees(degrees))
     }
 
     private var bottomBar: some View {
@@ -146,12 +131,3 @@ struct ScannerView: View {
     }
 }
 
-private struct Corner: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        return p
-    }
-}

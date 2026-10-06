@@ -84,6 +84,15 @@ public enum NFCRegistrationOutcome: Equatable, Sendable {
 }
 
 public enum NFCRegistration {
+    /// One tap is enough when the tag's ID can't change: anything except a missing ID or an
+    /// ISO 14443 random ID (4 bytes starting 0x08). nil means a second tap is needed to decide.
+    public static func decide(first: NFCRead) -> NFCRegistrationOutcome? {
+        if let id = first.wtfuID { return .register(.nfcWTFU(id)) }
+        guard let uid = first.identifier, !uid.isEmpty else { return nil }
+        let isRandom = uid.count == 8 && uid.hasPrefix("08")
+        return isRandom ? nil : .register(.nfcUID(uid))
+    }
+
     /// Two taps of the same tag decide how WTFU will recognise it.
     public static func decide(first: NFCRead, second: NFCRead) -> NFCRegistrationOutcome {
         if let id = first.identifier, id == second.identifier { return .register(.nfcUID(id)) }
