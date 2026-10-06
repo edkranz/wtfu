@@ -34,6 +34,7 @@
 		C6CEB8314D6D5C920F43FABE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FFDB9E6E686B1A034709C4E /* OnboardingView.swift */; };
 		D0813A7A16AD247AAB3EF0D5 /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 302EA6EC2B09701A216F400F /* ScannerView.swift */; };
 		D533F7D227C3D3C5290C2161 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A164905865A2028C7B7A7CB4 /* RootView.swift */; };
+		E9FA12D02AA9CBB8E4EF3EA7 /* ShortcutIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16983DC20F10EB818CABE62 /* ShortcutIntents.swift */; };
 		F4CCADCD0C69A01C9EFB1FA1 /* BarcodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324D7F1BEB18D975435081B4 /* BarcodeScannerView.swift */; };
 		F5999CF55DDA198B08CBC5BC /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58334C42F3C9201D0A36B56 /* AppRouter.swift */; };
 		F5A24880B01910F14DEFDA1F /* CodesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 199C693945665D4AA2214CBE /* CodesView.swift */; };
@@ -108,6 +109,7 @@
 		AE49A5D3C20455673D63D931 /* WTFUUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WTFUUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5418AC5A3C7EECEB1945868 /* CodeChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeChoiceView.swift; sourceTree = "<group>"; };
 		BC139F86FC696382B81B5EEC /* AlarmKitScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmKitScheduler.swift; sourceTree = "<group>"; };
+		C16983DC20F10EB818CABE62 /* ShortcutIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutIntents.swift; sourceTree = "<group>"; };
 		C48D8A8D3E081C2C7F0A0346 /* WTFUAlarmMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WTFUAlarmMetadata.swift; sourceTree = "<group>"; };
 		D58334C42F3C9201D0A36B56 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
 		FAE25FF4EB5245FDF43ED247 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
@@ -145,6 +147,14 @@
 				30DB69A99B9299EBED33B7A4 /* WTFUUITests */,
 				CF31197DFC212F9191F0DE45 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		2BE487C1EC866BCF17A8105F /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				C16983DC20F10EB818CABE62 /* ShortcutIntents.swift */,
+			);
+			path = Intents;
 			sourceTree = "<group>";
 		};
 		30DB69A99B9299EBED33B7A4 /* WTFUUITests */ = {
@@ -236,6 +246,7 @@
 				3AEFA4BACB8A915A58B92AF2 /* AlarmKit */,
 				05A0A787558B6142026AC14D /* App */,
 				3DCB53C90BEA3A58AA6B688C /* Hardware */,
+				2BE487C1EC866BCF17A8105F /* Intents */,
 				4DAC95728C19C04C704B899D /* Persistence */,
 				7C5A57D5AD36188FE05BA2FD /* UI */,
 			);
@@ -432,6 +443,7 @@
 				D533F7D227C3D3C5290C2161 /* RootView.swift in Sources */,
 				D0813A7A16AD247AAB3EF0D5 /* ScannerView.swift in Sources */,
 				390DE5F237245174BA820A95 /* SettingsView.swift in Sources */,
+				E9FA12D02AA9CBB8E4EF3EA7 /* ShortcutIntents.swift in Sources */,
 				3048FEA0EBD01D2263E0B3E9 /* SyncEngine.swift in Sources */,
 				65F00893F4E1F5130A5A4423 /* Theme.swift in Sources */,
 				98E085D58CC132476152651C /* WTFUAlarmMetadata.swift in Sources */,
