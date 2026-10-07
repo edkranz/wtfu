@@ -10,13 +10,16 @@ struct AlarmsView: View {
     @State private var creating = false
     @State private var pendingDelete: AlarmRecord?
     @State private var authorization: AlarmManager.AuthorizationState = .authorized  // real value read in .task
+    @Environment(\.scenePhase) private var scenePhase
     private let services = AppServices.shared
 
     var body: some View {
         List {
             header.hairlineListRow(hairline: false)
             hero.hairlineListRow()
-            if authorization != .authorized { permissionRow.hairlineListRow(hairline: false) }
+            // Only when denied: onboarding can't finish without permission, and right after it's granted AlarmKit can
+            // still report .notDetermined in the same process (the row showed while alarms rang fine).
+            if authorization == .denied { permissionRow.hairlineListRow(hairline: false) }
             if !services.sync.lastErrors.isEmpty { syncWarning.hairlineListRow(hairline: false) }
             ForEach(alarms) { alarm in
                 row(alarm)
@@ -36,6 +39,10 @@ struct AlarmsView: View {
         .task {
             authorization = AlarmManager.shared.authorizationState
             for await state in AlarmManager.shared.authorizationUpdates { authorization = state }
+        }
+        // Back from Settings after allowing alarms.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { authorization = AlarmManager.shared.authorizationState }
         }
         #if DEBUG
         .onAppear { if let record = ScreenshotMode.editorRecord(services) { editing = record } }
@@ -87,14 +94,10 @@ struct AlarmsView: View {
         .accessibilityHint("Try again")
     }
 
+    /// Denied: iOS won't ask again, so the switch is in Settings.
     private var permissionRow: some View {
         Button {
-            Task {
-                authorization = (try? await AlarmManager.shared.requestAuthorization()) ?? authorization
-                if authorization == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
-                    await UIApplication.shared.open(url)
-                }
-            }
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         } label: {
             HairlineRow(title: "Allow alarms", systemImage: "exclamationmark.circle") { Image(systemName: "chevron.right") }
         }
