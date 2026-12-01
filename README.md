@@ -4,7 +4,6 @@ An iPhone alarm (AlarmKit, iOS 26.1+) that keeps ringing until you scan a regist
 
 - Design: `docs/superpowers/specs/2026-10-06-wtfu-mvp-design.md`
 - Plan: `docs/superpowers/plans/2026-10-06-wtfu-mvp.md`
-- Mockups: https://claude.ai/artifact/GE1CYA7F8JTssPZQmpRL23
 - Before a release: `docs/device-checklist.md`
 
 ## Develop
