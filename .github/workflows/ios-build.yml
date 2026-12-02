@@ -1,0 +1,57 @@
+name: iOS build
+
+# PR check for app changes: WTFUCore unit tests, the committed WTFU.xcodeproj matching project.yml, and an unsigned
+# simulator build of the committed project (the one Xcode Cloud archives). No simulator UI tests run here.
+# Xcode Cloud's Release workflow still archives TestFlight builds from main.
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '*.md', 'appstore/**']
+  workflow_dispatch: {}
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  XCODEGEN_VERSION: '2.45.3'
+  XCODEGEN_SHA256: 0c90f4d28ca57335f9fa78cf5bf6dabfe20a232036dabe36de2eef79cb7c0878
+
+jobs:
+  build:
+    name: iOS build (WTFUCore tests, project sync, simulator build)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode 26.2
+        run: sudo xcode-select -s /Applications/Xcode_26.2.app
+      - name: Install XcodeGen ${{ env.XCODEGEN_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: WTFUCore tests
+        run: swift test --package-path Packages/WTFUCore
+      - name: Project matches project.yml
+        run: |
+          xcodegen generate --spec project.yml --quiet
+          if ! git diff --quiet -- WTFU.xcodeproj; then
+            git diff --stat -- WTFU.xcodeproj
+            echo "::error::WTFU.xcodeproj is out of date. Run 'xcodegen generate' and commit WTFU.xcodeproj."
+            exit 1
+          fi
+      - name: Build
+        run: |
+          status=0
+          xcodebuild build -project WTFU.xcodeproj -scheme WTFU \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || status=$?
+          grep -E 'error:|\*\* BUILD' "$RUNNER_TEMP/xcodebuild.log" | sort -u || true
+          [ "$status" -eq 0 ] || tail -n 80 "$RUNNER_TEMP/xcodebuild.log"
+          exit "$status"
