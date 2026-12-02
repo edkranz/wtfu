@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "goal": "Add the factory workflows (factory.yml, factory-review.yml, factory-sweep.yml, ios-build.yml) and the .software-factory scaffold in a setup PR",
+      "owner": "claude/setup-session",
+      "depends_on": [],
+      "acceptance_ids": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "allowed_paths": [
+        ".github/workflows",
+        ".software-factory",
+        ".gitignore"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "T2",
+      "goal": "Owner adds the CLAUDE_CODE_OAUTH_TOKEN secret, confirms the Claude GitHub App covers edkranz/wtfu, sets FACTORY_ENABLED=true and merges the setup PR",
+      "owner": "human/edkranz",
+      "depends_on": [
+        "T1"
+      ],
+      "acceptance_ids": [
+        "A1"
+      ],
+      "allowed_paths": [
+        ".github/workflows/factory.yml"
+      ],
+      "status": "blocked"
+    },
+    {
+      "id": "T3",
+      "goal": "Run one representative issue through the factory and confirm every gate (plan, PR, iOS build, review, guard, merge, Xcode Cloud archive) with recorded evidence",
+      "owner": "human/edkranz",
+      "depends_on": [
+        "T2"
+      ],
+      "acceptance_ids": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "allowed_paths": [
+        ".github/workflows/factory.yml"
+      ],
+      "status": "blocked"
+    }
+  ],
+  "events": []
+}

@@ -5,3 +5,10 @@ build/
 *.xcuserstate
 .build/
 .swiftpm/
+# Software factory: local overview snapshots, run records and helper backups
+factory-overview.html
+factory-overview.json
+/.factory-runs/*.json
+.factory-update-backups/
+.factory-recovery-backups/
+.factory-acceptance-backups/

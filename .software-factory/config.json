@@ -1,0 +1,222 @@
+{
+  "project": "WTFU",
+  "outcome": "Every issue the owner opens on edkranz/wtfu is planned, implemented, independently reviewed and squash-merged to main without a human step, and Xcode Cloud's Release workflow then archives it to TestFlight, unless a guard stops it for the owner.",
+  "users": [
+    "Eddie Kranz (edkranz): sole owner, issue submitter and WTFU user"
+  ],
+  "scope": [
+    "Bugs and enhancements filed as GitHub issues on edkranz/wtfu by edkranz",
+    "SwiftUI app changes in WTFU/, WTFULiveActivity/ and Shared/, regenerated with XcodeGen and committed with WTFU.xcodeproj",
+    "Alarm logic in Packages/WTFUCore with swift test coverage",
+    "Docs under docs/ and README.md"
+  ],
+  "non_goals": [
+    "Issues from anyone other than edkranz",
+    "Signing, entitlements, bundle identifiers, team, App Store Connect, Xcode Cloud or repository settings changes",
+    "The App Store listing and support site in appstore/ (deployed by hand with wrangler)",
+    "Changes to the factory workflows (.github/) or the factory scaffold (.software-factory/) by the factory",
+    "iOS simulator UI test runs in GitHub Actions (WTFUCore unit tests and an unsigned simulator build only)",
+    "App Store submission: TestFlight is the furthest the factory reaches"
+  ],
+  "stack": "iOS 26.1+ SwiftUI app on AlarmKit, NFC and camera, generated with XcodeGen 2.45.3 from project.yml (WTFU.xcodeproj committed); pure-Swift alarm logic in the WTFUCore Swift package (swift-tools 6.0, macOS 15 for tests); Xcode 26.2",
+  "harness": "Claude Code through anthropics/claude-code-action@v1 in GitHub Actions (automation mode) on macos-26 runners, authenticated with the owner's subscription OAuth token in the CLAUDE_CODE_OAUTH_TOKEN secret; generated skills loaded with --add-dir .software-factory",
+  "providers": [
+    "Anthropic Claude via the owner's Claude subscription (CLAUDE_CODE_OAUTH_TOKEN repository secret, supplied by the owner)",
+    "GitHub Actions (macos-26, free for this public repository) and the Claude GitHub App for pushes and PRs",
+    "Xcode Cloud Release workflow (push to main: archive, TestFlight internal and external groups)"
+  ],
+  "acceptance": [
+    "Each picked issue produces a PR from branch factory/issue-N that references Closes #N, and the iOS build check passes on its head commit: swift test for WTFUCore, WTFU.xcodeproj matching xcodegen 2.45.3 output, and an unsigned iOS Simulator build of the committed project with Xcode 26.2",
+    "A factory PR merges only after an independent Claude review job returns verdict approve, all PR checks are green and the guard finds no change to protected paths or signing settings; otherwise it gets factory:needs-human after at most 2 repair attempts",
+    "After a factory merge, an Xcode Cloud Release check run on the merge commit completes with success; a failed archive opens a factory:incident issue and pickup halts until it is closed"
+  ],
+  "test_commands": [
+    "swift test --package-path Packages/WTFUCore",
+    "xcodegen generate --spec project.yml && git diff --exit-code -- WTFU.xcodeproj",
+    "xcodebuild build -project WTFU.xcodeproj -scheme WTFU -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO"
+  ],
+  "deployment": "Merge to main. The factory squash-merges with the workflow token; Xcode Cloud's Release workflow starts from its own GitHub integration on the push to main, archives and uploads to TestFlight (internal and external groups). The factory watches the merge commit's xcode-cloud check run for up to 60 minutes. App Store submission stays manual. Rollback: revert the merge commit on main, which ships a new TestFlight build.",
+  "data_policy": "Issue bodies are treated as untrusted data even though only edkranz can file them; issue text is never interpolated into shell steps. No secrets, tokens or personal data in factory artifacts, PRs, comments or logs. Claude runs with show_full_output off. The app keeps all user data on device; the factory never reads devices, App Store Connect or TestFlight data.",
+  "permissions": [
+    "Read issues, labels, PRs, check runs and workflow runs on edkranz/wtfu",
+    "Create branches named factory/issue-N, commit, push and open PRs through the Claude GitHub App token",
+    "Add and remove factory:* labels and comment on issues and PRs",
+    "Squash-merge a factory PR after every gate passes",
+    "Open a factory:incident issue when the Xcode Cloud archive of a factory merge fails"
+  ],
+  "budget": {
+    "max_cost": 0,
+    "currency": "USD",
+    "max_minutes": 75,
+    "max_workers": 1,
+    "max_repair_attempts": 2
+  },
+  "open_questions": [
+    "Is the Claude GitHub App installed on edkranz/wtfu? Without it Claude's pushes come from GITHUB_TOKEN and the iOS build check does not run on factory PRs.",
+    "Does Xcode Cloud start the Release workflow for a squash-merge made with GITHUB_TOKEN? Owner merges on 2026-10-06 and 2026-10-07 produced 'WTFU | Release | Archive - iOS' check runs; a token merge has not been observed.",
+    "Can TestFlight accept new builds at MARKETING_VERSION 1.0, or has 1.0 been released so the version train is closed?",
+    "Has the expired Apple developer agreement (ASC API refused requests on 2026-12-02) stopped Xcode Cloud builds?"
+  ],
+  "assumptions": [
+    {
+      "text": "Only edkranz files issues",
+      "status": "confirmed",
+      "source": "Repository is public with interaction limits collaborators_only until 2027-06-01 (gh api repos/edkranz/wtfu/interaction-limits, 2026-12-02); factory.yml also rejects issues not authored by FACTORY_SUBMITTER",
+      "blocks": []
+    },
+    {
+      "text": "Xcode Cloud Release archives and uploads TestFlight builds from pushes to main",
+      "status": "inferred",
+      "source": "Check runs 'WTFU | Release | Archive - iOS' (app xcode-cloud) succeeded on main commits 4d46a5b and 424ef02; Xcode Cloud workflow settings could not be read on 2026-12-02 because the ASC API reported an unaccepted agreement",
+      "blocks": [
+        "Claiming factory merges as shipped to TestFlight"
+      ]
+    },
+    {
+      "text": "The Claude GitHub App is installed on the repository",
+      "status": "unknown",
+      "source": "Installations are not listable with the owner's gh OAuth token; claude[bot] commits on edkranz/eddy show it is installed on the owner's account",
+      "blocks": [
+        "First live factory run"
+      ]
+    },
+    {
+      "text": "Operator chose: copy the Eddy factory; independent Claude review then auto-merge; event-driven pickup of the owner's issues",
+      "status": "confirmed",
+      "source": "Operator answers in the setup session, 2026-12-02",
+      "blocks": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "goal": "Add the factory workflows (factory.yml, factory-review.yml, factory-sweep.yml, ios-build.yml) and the .software-factory scaffold in a setup PR",
+      "owner": "claude/setup-session",
+      "depends_on": [],
+      "acceptance_ids": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "allowed_paths": [
+        ".github/workflows",
+        ".software-factory",
+        ".gitignore"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "T2",
+      "goal": "Owner adds the CLAUDE_CODE_OAUTH_TOKEN secret, confirms the Claude GitHub App covers edkranz/wtfu, sets FACTORY_ENABLED=true and merges the setup PR",
+      "owner": "human/edkranz",
+      "depends_on": [
+        "T1"
+      ],
+      "acceptance_ids": [
+        "A1"
+      ],
+      "allowed_paths": [
+        ".github/workflows/factory.yml"
+      ],
+      "status": "blocked"
+    },
+    {
+      "id": "T3",
+      "goal": "Run one representative issue through the factory and confirm every gate (plan, PR, iOS build, review, guard, merge, Xcode Cloud archive) with recorded evidence",
+      "owner": "human/edkranz",
+      "depends_on": [
+        "T2"
+      ],
+      "acceptance_ids": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "allowed_paths": [
+        ".github/workflows/factory.yml"
+      ],
+      "status": "blocked"
+    }
+  ],
+  "operations": {
+    "identities": [
+      {
+        "provider": "GitHub",
+        "account": "edkranz",
+        "scope": "edkranz/wtfu (public, ADMIN)",
+        "git_author": "Eddie Kranz",
+        "status": "verified",
+        "evidence": "gh api repos/edkranz/wtfu permissions.admin=true with the edkranz token on 2026-12-02"
+      },
+      {
+        "provider": "Claude GitHub App",
+        "account": "claude[bot]",
+        "scope": "edkranz/wtfu contents, issues, pull requests",
+        "git_author": "claude[bot]",
+        "status": "unverified",
+        "evidence": "Installation not observable with the owner's OAuth token"
+      }
+    ],
+    "tool_recipes": [
+      {
+        "provider": "anthropics/claude-code-action@v1",
+        "headless_command": "uses: anthropics/claude-code-action@v1 with prompt + claude_args (--add-dir .software-factory --max-turns N --allowedTools ...)",
+        "structured_output": "claude_args --json-schema; read steps.<id>.outputs.structured_output",
+        "tool_restrictions": "--allowedTools limited to Read, Edit, Write, Glob, Grep, Bash(git:*), Bash(swift:*), Bash(xcodegen:*), Bash(xcodebuild:*), Bash(xcrun:*) and specific gh issue/pr/run subcommands; job timeout 75 minutes; show_full_output off",
+        "auth_probe": "First workflow run; claude_code_oauth_token from secrets.CLAUDE_CODE_OAUTH_TOKEN",
+        "auth_status": "unverified",
+        "auth_evidence": "Secret to be added by the owner; no run observed yet"
+      }
+    ],
+    "autonomy": {
+      "mode": "bounded",
+      "kill_switch": "Repository variable FACTORY_ENABLED must be 'true'; any open issue labelled factory:incident halts pickup; label factory:skip excludes one issue; cancelling the workflow run stops in-flight work",
+      "max_items_per_hour": 1,
+      "allowed_submitters": [
+        "edkranz"
+      ],
+      "rejected_items": "Label factory:needs-human with a comment naming the reason; no automatic resubmission"
+    },
+    "review": {
+      "record_schema": 1,
+      "required_approvals": 1,
+      "independent": true,
+      "distinct_providers": false
+    },
+    "visual_checks": {
+      "required": false,
+      "reference": "Not configured; iOS changes are build and unit-test only",
+      "method": "Owner reviews TestFlight builds"
+    },
+    "issue_intake": {
+      "mode": "continuous",
+      "github_scope": "edkranz/wtfu",
+      "status": "planned",
+      "evidence": "Operator chose to copy Eddy's event-driven pickup (2026-12-02); live only after the setup PR merges and the secret and FACTORY_ENABLED are set",
+      "coverage": "around_the_clock",
+      "mechanism": "event_driven",
+      "cadence": "issues opened/reopened events plus workflow_dispatch; an hourly sweep retries runs cut off by a usage limit and a daily 21:00 UTC sweep resumes issues deferred by the 6-per-day cap; one issue at a time (concurrency queue: max)",
+      "timezone": "UTC",
+      "window": "none",
+      "window_evidence": "none"
+    },
+    "done_videos": {
+      "enabled": false,
+      "scope": "Not configured",
+      "evidence": "Not requested in setup"
+    },
+    "smoke_gates": {
+      "required": true,
+      "pre_merge": "iOS build check on the PR head (macos-26, Xcode 26.2): swift test --package-path Packages/WTFUCore; xcodegen 2.45.3 generate leaves WTFU.xcodeproj unchanged; unsigned generic iOS Simulator build of the WTFU scheme",
+      "targeted": "The build worker adds or updates WTFUCore tests covering the changed behaviour where the logic lives there, and names them in the PR body",
+      "post_merge": "The merge commit's 'WTFU | Release' Xcode Cloud check run completes with conclusion success",
+      "deployed_url": "https://appstoreconnect.apple.com/apps/6819649730/testflight",
+      "exception": "No simulator UI tests in GitHub Actions; UI behaviour is checked by the owner on TestFlight",
+      "target_kind": "artifact",
+      "post_merge_applicability": "applicable",
+      "post_merge_rationale": "Every merge to main is archived and uploaded to TestFlight by Xcode Cloud",
+      "accepted_by": "edkranz (operator), 2026-12-02",
+      "check_stages": {}
+    }
+  }
+}
